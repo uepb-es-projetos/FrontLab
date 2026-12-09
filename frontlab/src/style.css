@@ -124,3 +124,56 @@ dialog .text-button{margin-top:12px}
 
 .lab-header-actions{display:flex;align-items:flex-end;flex-direction:column;gap:8px;flex:none}
 @media(max-width:540px){.lab-heading{flex-direction:column;align-items:flex-start}.lab-header-actions{flex-direction:row;align-items:center}}
+
+/* Aprender Desconstruindo: Ensino, Microexperimentos, Diff, Box Model e Entregas */
+.teach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.teach-card{border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:10px;padding:15px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.teach-card h3{margin:0;color:var(--primary)}
+.teach-dl{margin:0;display:grid;gap:6px;font-size:.88rem}
+.teach-dl dt{font-weight:700;color:var(--ink)}
+.teach-dl dd{margin:0 0 4px;color:var(--muted)}
+.teach-code{margin:4px 0;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:7px;font-family:Consolas,monospace;font-size:.8rem;overflow-x:auto;color:var(--ink)}
+
+.exp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.exp-tabs .stage{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.82rem;background:var(--surface)}
+.exp-tabs .stage[aria-pressed=true]{background:var(--primary);color:#fff;border-color:var(--primary)}
+[data-theme=dark] .exp-tabs .stage[aria-pressed=true]{color:#35101b}
+
+.exp-workbench{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.exp-body{padding:14px;display:grid;gap:12px}
+.exp-meta-block p{margin:0 0 6px;color:var(--ink);font-size:.92rem}
+.exp-controls-box{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px}
+.exp-controls-box h3{margin:0;font-size:.92rem;color:var(--primary)}
+.exp-control{display:grid;gap:6px}
+.exp-ctrl-label{font-size:.84rem;font-weight:650;color:var(--ink)}
+.exp-feedback-box{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.exp-feedback-box p{margin:0 0 6px;color:var(--ink)}
+.exp-feedback-box p:last-child{margin-bottom:0}
+
+.diff-block{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.diff-header{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line);font-size:.78rem;font-weight:700}
+.diff-badge{padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.diff-badge.changed{background:var(--wash);color:var(--primary);border-color:var(--primary)}
+.diff-pre{margin:0;padding:8px 0;font-family:Consolas,monospace;font-size:.78rem;overflow-x:auto;max-height:260px;overflow-y:auto}
+.diff-line{display:grid;grid-template-columns:34px 18px minmax(0,1fr);padding:1px 8px;white-space:pre-wrap;word-break:break-word}
+.diff-ln{color:var(--muted);user-select:none}
+.diff-sign{font-weight:700;user-select:none}
+.diff-add{background:#e7f6ec;color:#0a5c28}
+.diff-del{background:#fdecee;color:#9f1239;text-decoration:line-through}
+[data-theme=dark] .diff-add{background:#123821;color:#9be7b5}
+[data-theme=dark] .diff-del{background:#471824;color:#fda4af}
+.diff-more{color:var(--muted);font-style:italic}
+
+.box-model-viz{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);font-size:.78rem;text-align:center}
+.bm-margin{background:#fde8d7;border:1px dashed #b45309;padding:10px;border-radius:6px;color:#78350f}
+.bm-border{background:#fef3c7;border:2px solid #651327;padding:10px;border-radius:6px;margin-top:4px;color:#4b0d1c}
+.bm-padding{background:#dcfce7;border:1px dashed #15803d;padding:10px;border-radius:6px;margin-top:4px;color:#14532d}
+.bm-content{background:#dbeafe;border:1px solid #1d4ed8;padding:8px;border-radius:4px;margin-top:4px;font-weight:700;color:#1e3a8a}
+
+.progress-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.split-card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.split-card p{margin:4px 0 8px;font-size:.86rem}
+.deliveries-list{display:grid;gap:10px;margin-top:10px}
+.delivery-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+
+@media(max-width:900px){.teach-grid,.progress-split,.exp-workbench{grid-template-columns:1fr}}
