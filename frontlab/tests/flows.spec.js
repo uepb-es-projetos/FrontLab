@@ -86,7 +86,7 @@ test('estudante, editor, validação, rascunho, reflexão e arquivos finais',asy
   expect(errors).toEqual([]);
 });
 
-test('as 12 práticas começam com uma meta ainda não atingida',async({page})=>{
+test('os 12 laboratórios têm roteiro em PDF e práticas verificáveis',async({page})=>{
   test.setTimeout(60000);
   await page.setViewportSize({width:390,height:844});
   await page.goto(base);
@@ -102,6 +102,14 @@ test('as 12 práticas começam com uma meta ainda não atingida',async({page})=>
   for(const [index,lab] of labs.entries()){
     await openLab(page,index);
     await expect(page.getByRole('heading',{name:lab.title,exact:true})).toBeVisible();
+    const download=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Baixar PDF do laboratório'}).click();
+    const worksheet=await download;
+    expect(worksheet.suggestedFilename()).toBe('LAB'+String(lab.id).padStart(2,'0')+'_Roteiro.pdf');
+    const contents=(await readFile(await worksheet.path())).toString('latin1');
+    expect(contents.startsWith('%PDF-')).toBe(true);
+    expect(contents).toContain('2. Praticar');
+    expect(contents).toContain('3. Resolver o desafio');
     await page.getByRole('button',{name:'Praticar',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Praticar',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'Editor',exact:true}).click();

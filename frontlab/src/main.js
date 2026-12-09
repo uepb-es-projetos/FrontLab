@@ -11,7 +11,7 @@ import {labs} from './labs.js';
 import {practice} from './practice.js';
 import {key,empty,load,activity,fresh,progress,status,prompts,files} from './state.js';
 import {frame,validate} from './runner.js';
-import {exportProject,save} from './export.js';
+import {exportLabInstructions,exportProject,save} from './export.js';
 
 const app=document.querySelector('#app');
 const notice=document.querySelector('#notice');
@@ -101,7 +101,7 @@ function workspace(){
   const lab=activeLab, work=state.work[lab.id];
   const challenge=workMode==='challenge';
   return `<div class="breadcrumb">${button('← Laboratórios','catalog','text-button')}<span>LAB ${number(lab)}</span></div>
-    <div class="section-heading lab-heading"><div><div class="eyebrow">${lab.level} · ${lab.minutes} min</div><h1>${lab.title}</h1><p>${lab.concepts}</p></div><span class="tag">${status(work)}</span></div>
+    <div class="section-heading lab-heading"><div><div class="eyebrow">${lab.level} · ${lab.minutes} min</div><h1>${lab.title}</h1><p>${lab.concepts}</p></div><div class="lab-header-actions"><span class="tag">${status(work)}</span>${button('Baixar PDF do laboratório','lab-pdf')}</div></div>
     <div class="stages" aria-label="Etapas">${[['learn','Aprender'],['practice','Praticar'],['challenge','Desafio profissional']].map(([id,label],index)=>button(`<span class="step-number" aria-hidden="true">${index+1}.</span> ${label}`,'stage','stage',`data-stage="${id}" aria-pressed="${workMode===id}"`)).join('')}</div>
     <section class="lab-instructions" id="lab-instructions" tabindex="-1">${instructions(lab,work)}
       <div class="actions">${button(workMode==='learn'?'Ver o exemplo':'Ir para o editor','go-editor','secondary')}
@@ -320,6 +320,19 @@ app.addEventListener('click',async event=>{
       if(confirm('Excluir identificação, rascunhos e todo o histórico deste navegador?')){
         state=empty();persist();navigate('catalog');toast('Dados locais removidos.');
       }break;
+    case 'lab-pdf': {
+      const lab=activeLab;
+      target.disabled=true;
+      try {
+        await exportLabInstructions(lab,practice[lab.id-1]);
+        toast('PDF do laboratório gerado.');
+      } catch {
+        toast('Não foi possível gerar o PDF. Tente novamente.');
+      } finally {
+        target.disabled=false;
+      }
+      break;
+    }
     case 'pdf':
     case 'zip':
       if(!work?.submitted)break;

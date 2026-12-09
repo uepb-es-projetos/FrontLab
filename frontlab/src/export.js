@@ -13,9 +13,8 @@ export function save(blob, name) {
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 
-export async function exportProject(format, lab, profile, work) {
+async function createLabDocument(pageLabel) {
   const {jsPDF} = await import('jspdf');
-  const variant = activity(profile,lab);
   const doc = new jsPDF({unit:'mm'});
   const margin=18;
   let y=28;
@@ -42,8 +41,53 @@ export async function exportProject(format, lab, profile, work) {
   }
   const heading = text => paragraph(text,{size:13,weight:'bold'});
   header();
+  function finish(){
+    const pages=doc.getNumberOfPages();
+    for(let i=1;i<=pages;i++){
+      doc.setPage(i);
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(9);
+      doc.setTextColor(101,79,85);
+      doc.text(pageLabel,margin,289);
+      doc.text(`${i} / ${pages}`,192,289,{align:'right'});
+    }
+    return doc.output('blob');
+  }
+  return {paragraph, heading, finish};
+}
+
+const labNumber = lab => 'LAB '+String(lab.id).padStart(2,'0');
+
+export async function exportLabInstructions(lab, exercise){
+  const label = labNumber(lab);
+  const {paragraph, heading, finish} = await createLabDocument(label);
+  paragraph(label+' · '+lab.title, {size:20,weight:'bold'});
+  paragraph(lab.level+' · '+lab.minutes+' min.  |   Turmas de LAB · Manhã e noite');
+  heading('Objetivo');
+  paragraph(lab.objective);
+  heading('1. Aprender');
+  paragraph(lab.lesson);
+  paragraph(lab.exercise);
+  heading('2. Praticar');
+  paragraph(exercise.task);
+  paragraph('Antes de executar, preveja o que vai acontecer. Confira a prévia, compare com a meta e ajuste o código se necessário.');
+  paragraph('Meta: '+exercise.expected);
+  paragraph(exercise.question);
+  heading('3. Resolver o desafio');
+  paragraph(lab.problem);
+  lab.checks.forEach((criterion,i)=>paragraph((i+1)+'. '+criterion.title));
+  paragraph('Teste antes de entregar: '+lab.manualTest);
+  heading('4. Preparar o relatório individual');
+  paragraph('Conclua a atividade no site, responda às perguntas da entrega e clique em Finalizar e baixar PDF. Envie o relatório individual à professora pelo ambiente acadêmico.');
+  prompts.forEach((question,i)=>paragraph((i+1)+'. '+question));
+  save(finish(),label.replace(' ','')+'_Roteiro.pdf');
+}
+
+export async function exportProject(format, lab, profile, work) {
+  const variant = activity(profile,lab);
+  const {paragraph, heading, finish} = await createLabDocument(variant.code);
   paragraph('Relatório individual', {size:21,weight:'bold'});
-  heading('LAB '+String(lab.id).padStart(2,'0')+' · '+lab.title);
+  heading(labNumber(lab)+' · '+lab.title);
   paragraph(`Universidade Estadual da Paraíba\nEstudante: ${profile.name}\nMatrícula: ${profile.registration}  |  Turma: ${profile.shift}\nAtividade: ${variant.code}  |  ${new Date(work.submittedAt).toLocaleString('pt-BR')}`);
   heading('Situação-problema');
   paragraph(`${variant.company}\n${lab.problem}`);
@@ -57,17 +101,8 @@ export async function exportProject(format, lab, profile, work) {
     heading(label);
     paragraph(source || '(arquivo vazio)',{size:8,font:'courier'});
   }
-  const pages=doc.getNumberOfPages();
-  for(let i=1;i<=pages;i++){
-    doc.setPage(i);
-    doc.setFont('helvetica','normal');
-    doc.setFontSize(9);
-    doc.setTextColor(101,79,85);
-    doc.text(variant.code,margin,289);
-    doc.text(`${i} / ${pages}`,192,289,{align:'right'});
-  }
   const base=filename(lab,profile);
-  const pdf=doc.output('blob');
+  const pdf=finish();
   if(format==='pdf'){save(pdf,base+'.pdf');return;}
   const {default: JSZip}=await import('jszip');
   const zip=new JSZip();
