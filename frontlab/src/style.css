@@ -177,3 +177,4 @@ dialog .text-button{margin-top:12px}
 .delivery-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 
 @media(max-width:900px){.teach-grid,.progress-split,.exp-workbench{grid-template-columns:1fr}}
+@media(max-width:850px){.exp-workbench .lab-panel{display:block;margin-bottom:12px}}
