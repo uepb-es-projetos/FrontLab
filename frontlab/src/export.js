@@ -20,13 +20,13 @@ export async function exportProject(format, lab, profile, work) {
   const margin=18;
   let y=28;
   function header() {
-    doc.setFillColor(14,45,36);
+    doc.setFillColor(101,19,39);
     doc.rect(0,0,210,19,'F');
     doc.setTextColor(255,255,255);
     doc.setFont('helvetica','bold');
     doc.setFontSize(10);
     doc.text('UEPB  /  Turmas de LAB  /  FrontLab',margin,12);
-    doc.setTextColor(29,44,39);
+    doc.setTextColor(46,30,34);
   }
   function paragraph(text, {size=10,font='helvetica',weight='normal'}={}) {
     const applyFont=()=>{doc.setFont(font,weight);doc.setFontSize(size);};
@@ -62,7 +62,7 @@ export async function exportProject(format, lab, profile, work) {
     doc.setPage(i);
     doc.setFont('helvetica','normal');
     doc.setFontSize(9);
-    doc.setTextColor(90,102,98);
+    doc.setTextColor(101,79,85);
     doc.text(variant.code,margin,289);
     doc.text(`${i} / ${pages}`,192,289,{align:'right'});
   }

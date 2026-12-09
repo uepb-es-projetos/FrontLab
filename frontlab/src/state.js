@@ -17,7 +17,7 @@ export const fresh = lab => ({
   code: {...lab.starter}, answers: prompts.map(()=>''), hints: 0, attempts: 0, results: [], submitted: false
 });
 export const progress = (work, lab) => Math.round(100 * (work?.results.filter(result => result.status === 'Aprovado').length || 0) / lab.checks.length);
-export const status = work => !work ? 'Disponível' : work.submitted ? 'Entregue' : 'Em andamento';
+export const status = work => !work ? 'Disponível' : work.submitted ? 'PDF pronto' : 'Em andamento';
 export function load(raw) {
   const data = JSON.parse(raw);
   if (data?.schema !== 1 || !['light','dark'].includes(data.theme) || !data.work || !Array.isArray(data.history)) throw new Error('Formato de backup inválido.');

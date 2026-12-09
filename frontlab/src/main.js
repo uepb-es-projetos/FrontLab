@@ -52,7 +52,7 @@ function card(lab){
     ${button(work?'Abrir laboratório →':'Iniciar laboratório →','lab','card-link',`data-id="${lab.id}"`)}</article>`;
 }
 function shell(content){
-  const links=[['dashboard','Painel','▦'],['catalog','Laboratórios','▤'],['deliveries','Entregas','⇩'],['guide','Guia da professora','◎'],['settings','Configurações','⚙']];
+  const links=[['dashboard','Painel','▦'],['catalog','Laboratórios','▤'],['deliveries','Entregas','⇩'],['settings','Configurações','⚙']];
   app.innerHTML=`<header class="topbar"><a class="brand" href="#" data-action="dashboard"><span class="brand-icon" aria-hidden="true">&lt;/&gt;</span><span>FrontLab<small>TURMAS DE LAB</small></span></a><div class="header-right"><span class="institution">Universidade Estadual da Paraíba</span>${button(state.theme==='dark'?'☀ Tema claro':'◐ Tema escuro','theme','theme')}</div></header>
   <div class="layout"><aside class="sidebar"><nav aria-label="Navegação principal">${links.map(([id,label,icon])=>`<button data-action="${id}" ${page===id?'aria-current="page"':''}><span aria-hidden="true">${icon}</span>${label}</button>`).join('')}</nav>
   <section class="account">${state.profile?`<span class="avatar" aria-hidden="true">${esc(profileName().slice(0,1).toUpperCase())}</span><div><strong>${esc(state.profile.name)}</strong><small>Turma da ${state.profile.shift.toLowerCase()}</small></div>`:`<div><strong>Área do estudante</strong><small>Manhã e noite</small></div>`}</section></aside>
@@ -66,10 +66,10 @@ function dashboard(){
   const results=labs.filter(l=>state.work[l.id]?.results.length);
   return `<section class="hero"><div><p class="course-label">Laboratório prático de front-end · UEPB</p>
     <h1>${profileName()?'Olá, '+esc(profileName())+'.':'Aprenda front-end na prática.'}</h1>
-    <p>Veja um exemplo, experimente uma alteração e aplique o que aprendeu no desafio.</p>
+    <p>Abra um laboratório, faça o desafio e baixe o PDF para enviar à professora pelo ambiente acadêmico.</p>
     ${button((state.profile?(state.work[next.id]?'Continuar':'Começar')+' LAB '+number(next):'Começar LAB 01')+' →','lab','hero-button',`data-id="${next.id}"`)}</div>
-    <div class="hero-progress"><strong>${total}%</strong><span>do percurso entregue</span>${meter(total)}<small>${finished} de 12 laboratórios</small></div></section>
-    <section class="stats" aria-label="Resumo do progresso">${[['Entregas finalizadas',finished],['Em andamento',all.length-finished],['Por iniciar',12-all.length]].map(([label,value])=>`<article><span>${label}</span><strong>${value}</strong></article>`).join('')}</section>
+    <div class="hero-progress"><strong>${total}%</strong><span>dos laboratórios com PDF pronto</span>${meter(total)}<small>${finished} de 12 laboratórios</small></div></section>
+    <section class="stats" aria-label="Resumo do progresso">${[['PDFs prontos',finished],['Em andamento',all.length-finished],['Por iniciar',12-all.length]].map(([label,value])=>`<article><span>${label}</span><strong>${value}</strong></article>`).join('')}</section>
     <section><div class="section-heading"><div><h2>Laboratórios</h2><p>Dos fundamentos da web ao projeto integrador.</p></div>${button('Ver todos →','catalog','secondary')}</div><div class="cards">${labs.slice(0,3).map(card).join('')}</div></section>
     <section class="dashboard-details"><article class="panel"><h2>Histórico de atividades</h2>${state.history.length?`<ul class="history">${state.history.slice(0,6).map(e=>`<li>${esc(e.text)}<small>${date(e.at)}</small></li>`).join('')}</ul>`:'<p>Suas validações e entregas aparecem aqui.</p>'}</article>
     <article class="panel"><h2>Resultados das validações</h2>${results.length?`<ul class="history">${results.map(l=>`<li>LAB ${number(l)} · ${l.title}<small>${progress(state.work[l.id],l)}% dos critérios atendidos</small></li>`).join('')}</ul>`:'<p>Execute uma validação para consultar seus resultados.</p>'}</article></section>`;
@@ -86,16 +86,9 @@ function settings(){
     <section class="panel"><h2>Backup do progresso</h2><p>Seus dados ficam neste navegador. Exporte um backup para continuar em outro computador. Importe apenas um arquivo seu, pois ele contém sua identificação e seu código.</p>
     <div class="actions">${button('Exportar backup','backup')}${button('Importar backup','restore-backup')}${button('Excluir meus dados','clear','danger')}</div><input type="file" id="backup-file" accept=".json,application/json" hidden></section>`;
 }
-const rubric=[['Atendimento aos requisitos','3,0'],['Funcionalidade da interface','2,0'],['Organização e qualidade do código','2,0'],['Usabilidade e responsividade','1,0'],['Justificativa técnica','2,0'],['Total','10,0']];
-function guide(){
-  return `<h1>Guia da professora</h1><p>Universidade Estadual da Paraíba · Turmas de LAB da manhã e da noite</p>
-    <section class="panel"><h2>Aplicação em sala</h2><p>Comece pelo exemplo interativo, reserve tempo para praticar no editor e peça que cada estudante compare o desafio com os critérios de aceitação. Ao final, revise em dupla os casos de teste e a justificativa técnica.</p><ol class="syllabus">${labs.map(l=>`<li><strong>${l.title} · ${l.minutes} min</strong><p>${l.concepts}. Objetivo prático: ${l.objective} Em sala, ${l.exercise.charAt(0).toLowerCase()+l.exercise.slice(1)}</p></li>`).join('')}</ol></section>
-    <section class="panel"><h2>Rubrica sugerida</h2><table><thead><tr><th scope="col">Critério</th><th scope="col">Pontuação</th></tr></thead><tbody>${rubric.map(([criterion,points])=>`<tr><th scope="row">${criterion}</th><td>${points}</td></tr>`).join('')}</tbody></table></section>
-    <section class="panel"><h2>Recebimento e revisão</h2><p>Receba o PDF e o ZIP pelo ambiente acadêmico. Extraia o ZIP, abra o index.html e confira os arquivos CSS, JavaScript e validacoes.json. Repita os casos declarados no PDF e revise código, acessibilidade por teclado e comportamento em tela estreita.</p><p>Os resultados indicam atendimento aos critérios automáticos. A avaliação definitiva cabe à professora. Os registros locais podem ser alterados pelo usuário e devem ser conferidos à luz do código entregue.</p></section>`;
-}
 function deliveries(){
   const started=labs.filter(l=>state.work[l.id]);
-  return `<h1>Entregas</h1><p>Preencha a reflexão no laboratório. Baixe o relatório individual e o ZIP e envie os arquivos à professora pelo ambiente acadêmico.</p>
+  return `<h1>Entregas</h1><p>Abra o laboratório para terminar a atividade ou baixar novamente o PDF. Envie o arquivo à professora pelo ambiente acadêmico.</p>
   ${started.length?`<div class="cards">${started.map(l=>card(l)).join('')}</div>`:'<section class="panel"><h2>Nenhum projeto iniciado</h2><p>Escolha um laboratório para criar seu primeiro rascunho.</p>'+button('Ver laboratórios','catalog','primary')+'</section>'}`;
 }
 function instructions(lab, work){
@@ -119,7 +112,7 @@ function workspace(){
     <div class="stages" aria-label="Etapas">${[['learn','Aprender'],['practice','Praticar'],['challenge','Desafio profissional']].map(([id,label],index)=>button(`<span class="step-number" aria-hidden="true">${index+1}.</span> ${label}`,'stage','stage',`data-stage="${id}" aria-pressed="${workMode===id}"`)).join('')}</div>
     <section class="lab-instructions" id="lab-instructions" tabindex="-1">${instructions(lab,work)}
       <div class="actions">${button(workMode==='learn'?'Ver o exemplo':'Ir para o editor','go-editor','secondary')}
-      ${challenge?'':button(workMode==='learn'?'Avançar para a prática':'Abrir o desafio','stage','primary',`data-stage="${workMode==='learn'?'practice':'challenge'}"`)}</div></section>
+      ${challenge?button('Ir para a entrega','go-delivery','secondary'):button(workMode==='learn'?'Avançar para a prática':'Abrir o desafio','stage','primary',`data-stage="${workMode==='learn'?'practice':'challenge'}"`)}</div></section>
     <div class="mobile-panes" aria-label="Painéis">${[['code','Editor'],['result','Resultado']].map(([id,label])=>button(label,'pane','stage',`data-pane="${id}" aria-pressed="${mobilePane===id}"`)).join('')}</div>
     <div class="workbench" data-pane="${mobilePane}">
       <section class="lab-panel code" aria-label="Editor"><div class="panel-top"><strong>${challenge?'Seu código':'Código do exemplo'}</strong>${button('Tela cheia','fullscreen','text-button')}</div>
@@ -129,9 +122,11 @@ function workspace(){
       <div id="preview" tabindex="0" aria-label="Visualização com rolagem"></div><details class="console"><summary>Console do JavaScript</summary><pre id="console-output" aria-live="polite"></pre>${button('Limpar','clear-console','text-button')}</details>
       ${challenge?`<section class="validation" tabindex="-1"><h3>Resultado da validação <span id="score">${progress(work,lab)}%</span></h3><div id="checks">${resultList(lab,work)}</div><small>Indicador de requisitos atendidos. A nota final é atribuída pela professora.</small></section>`:''}</section>
     </div>
-    ${challenge?`<section class="panel submission"><h2>Preparar a entrega</h2><p>Responda às seis perguntas. Depois finalize, baixe o PDF e o ZIP e envie os dois arquivos pelo ambiente acadêmico. Você pode entregar mesmo com critérios pendentes.</p>
+    ${challenge?`<section class="panel submission" id="entrega-pdf" tabindex="-1"><h2>Entregar em PDF</h2><p>Responda às seis perguntas e clique em <strong>Finalizar e baixar PDF</strong>. Envie esse PDF à professora pelo ambiente acadêmico. Você pode finalizar com critérios pendentes.</p>
     <form id="submission-form"><div class="reflection">${prompts.map((question,i)=>`<label>${i+1}. ${question}<textarea name="answer-${i}" rows="3" required>${esc(work.answers[i])}</textarea></label>`).join('')}</div>
-    <div class="actions"><button class="primary">${work.submitted?'Atualizar entrega':'Finalizar entrega'}</button>${button('Baixar PDF','pdf','secondary',work.submitted?'':'disabled')}${button('Exportar projeto ZIP','zip','secondary',work.submitted?'':'disabled')}</div></form></section>`:''}`;
+    <div class="actions">${work.submitted?button('Baixar PDF novamente','pdf','primary'):'<button class="primary" type="submit">Finalizar e baixar PDF</button>'}</div>
+    <p class="delivery-note" ${work.submitted?'':'hidden'}>Seu PDF está pronto para envio pelo ambiente acadêmico.</p>
+    <details class="optional-export" ${work.submitted?'':'hidden'}><summary>Guardar uma cópia do código</summary>${button('Exportar projeto ZIP','zip','secondary',work.submitted?'':'disabled')}</details></form></section>`:''}`;
 }
 function resultList(lab,work){
   return `<ul>${lab.checks.map((check,i)=>{const value=work.results[i]?.status??'Pendente';return `<li><span class="result-state" data-state="${value}">${value}</span><strong>${check.title}</strong><small>${check.help}</small></li>`;}).join('')}</ul>`;
@@ -139,10 +134,10 @@ function resultList(lab,work){
 function render(){
   clearTimeout(timer);previewObserver?.disconnect();preview?.dispose();preview=undefined;editor?.destroy();editor=undefined;
   document.documentElement.dataset.theme=state.theme;
-  const views={dashboard,catalog:()=>`<h1>Laboratórios</h1><p>Aprenda, pratique e resolva desafios profissionais.</p><div class="cards">${labs.map(card).join('')}</div>`,deliveries,guide,settings,lab:workspace};
+  const views={dashboard,catalog:()=>`<h1>Laboratórios</h1><p>Aprenda, pratique e resolva desafios profissionais.</p><div class="cards">${labs.map(card).join('')}</div>`,deliveries,settings,lab:workspace};
   shell(views[page]());
   if(!state.profile && page==='dashboard'){
-    app.insertAdjacentHTML('beforeend',`<dialog id="onboarding" aria-labelledby="onboarding-title"><h2 id="onboarding-title">Identificação do estudante</h2><p>Seu nome, matrícula e turma serão incluídos nas entregas. Os dados ficam no seu navegador.</p>${identification(true)}<div class="actions"><button data-action="guide" class="text-button">Acessar guia público</button><button data-action="settings" class="text-button">Recuperar um backup</button></div></dialog>`);
+    app.insertAdjacentHTML('beforeend',`<dialog id="onboarding" aria-labelledby="onboarding-title"><h2 id="onboarding-title">Identificação do estudante</h2><p>Seu nome, matrícula e turma serão incluídos nas entregas. Os dados ficam no seu navegador.</p>${identification(true)}<div class="actions"><button data-action="settings" class="text-button">Recuperar um backup</button></div></dialog>`);
     document.querySelector('#onboarding').showModal();
   }
   if(page==='lab'){mountEditor();runPreview();refreshConsole();}
@@ -151,9 +146,17 @@ function workingCode(){return workMode==='challenge'?state.work[activeLab.id].co
 function invalidate(work, clearResults){
   work.submitted=false;
   if(clearResults)work.results=[];
-  document.querySelectorAll('[data-action="pdf"],[data-action="zip"]').forEach(b=>b.disabled=true);
-  const submit=document.querySelector('#submission-form button[type="submit"],#submission-form button:not([type])');
-  if(submit)submit.textContent='Finalizar entrega';
+  const download=document.querySelector('#submission-form [data-action="pdf"]');
+  if(download){
+    download.removeAttribute('data-action');
+    download.type='submit';
+    download.disabled=false;
+    download.textContent='Finalizar e baixar PDF';
+  }
+  const controls=document.querySelector('.optional-export');
+  if(controls)controls.hidden=true;
+  const note=document.querySelector('.delivery-note');
+  if(note)note.hidden=true;
   if(clearResults)refreshResults();
 }
 function mountEditor(){
@@ -230,7 +233,7 @@ app.addEventListener('click',async event=>{
   event.preventDefault();
   const action=target.dataset.action;
   const work=activeLab&&state.work[activeLab.id];
-  if(['dashboard','catalog','deliveries','guide','settings'].includes(action)){navigate(action);return;}
+  if(['dashboard','catalog','deliveries','settings'].includes(action)){navigate(action);return;}
   switch(action){
     case 'theme': state.theme=state.theme==='dark'?'light':'dark';persist();render();break;
     case 'lab': {
@@ -247,6 +250,7 @@ app.addEventListener('click',async event=>{
       document.querySelector('.lab-heading').scrollIntoView({block:'start'});
       break;
     case 'pane': showPane(target.dataset.pane);break;
+    case 'go-delivery': document.querySelector('#entrega-pdf').focus();break;
     case 'go-editor':
       showPane('code');
       document.querySelector('.code').scrollIntoView({block:'start'});
@@ -278,14 +282,22 @@ app.addEventListener('click',async event=>{
     case 'pdf':
     case 'zip':
       if(!work?.submitted)break;
-      target.disabled=true;
-      try {await exportProject(action,activeLab,{...state.profile},structuredClone(work));toast('Arquivo preparado para download.');}
-      catch{toast('O arquivo não pôde ser gerado. Tente novamente.');}
-      finally{if(work.submitted)target.disabled=false;}
+      await downloadDelivery(action,activeLab,work,target);
       break;
   }
 });
-app.addEventListener('submit',event=>{
+async function downloadDelivery(format,lab,work,target){
+  if(target)target.disabled=true;
+  try {
+    await exportProject(format,lab,{...state.profile},structuredClone(work));
+    toast(format==='pdf'?'PDF gerado. Envie o arquivo à professora.':'Cópia do código preparada para download.');
+  } catch {
+    toast('O arquivo não pôde ser gerado. Tente baixar novamente.');
+  } finally {
+    if(target && work.submitted)target.disabled=false;
+  }
+}
+app.addEventListener('submit',async event=>{
   event.preventDefault();
   const fields=new FormData(event.target);
   if(event.target.id==='profile-form'){
@@ -299,8 +311,12 @@ app.addEventListener('submit',event=>{
     const work=state.work[activeLab.id];
     if(work.answers.some(answer=>!answer.trim())){toast('Preencha as seis respostas para finalizar.');return;}
     work.submitted=true;work.submittedAt=new Date().toISOString();
-    record(`LAB ${number(activeLab)} · Entrega finalizada · ${progress(work,activeLab)}%`);
-    render();document.querySelector('[data-action="pdf"]').focus();toast('Entrega finalizada. Baixe o PDF e o ZIP.');
+    record(`LAB ${number(activeLab)} · PDF preparado · ${progress(work,activeLab)}%`);
+    const lab=activeLab;
+    render();
+    const pdf=document.querySelector('[data-action="pdf"]');
+    document.querySelector('#entrega-pdf').focus();
+    await downloadDelivery('pdf',lab,work,pdf);
   }
 });
 app.addEventListener('input',event=>{

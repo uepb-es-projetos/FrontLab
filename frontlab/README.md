@@ -21,11 +21,11 @@ Para usar o Chrome instalado localmente nos testes, defina a variável `FRONTLAB
 
 O diretório `dist/` é autocontido e adota caminhos relativos. No fluxo de publicação já usado pelo repositório anfitrião, copie o conteúdo de `dist/` para `frontlab/` na raiz do artefato Pages. Acrescente à página inicial existente um card com link relativo `./frontlab/`. Revise o fluxo atual antes de alterar o destino de publicação.
 
-Os fontes dos laboratórios ficam em `src/labs.js`. Cada entrada define exemplos, código inicial, dicas e critérios. Os critérios executam no iframe de validação. Os laboratórios de responsividade e integração são validados em 375 px e 1024 px. O currículo e a rubrica também estão disponíveis no guia público.
+Os fontes dos laboratórios ficam em `src/labs.js`. Cada entrada define exemplos, código inicial, dicas e critérios. Os critérios executam no iframe de validação. Os laboratórios de responsividade e integração são validados em 375 px e 1024 px.
 
 ## Uso em sala
 
-Compartilhe o endereço publicado com as turmas da manhã e da noite. Cada estudante cadastra a identificação, desenvolve os desafios e envia individualmente o PDF e o ZIP pelo ambiente acadêmico. Oriente a turma a exportar backups quando precisar trocar de computador.
+Compartilhe o endereço publicado com as turmas da manhã e da noite. Cada estudante cadastra a identificação, desenvolve os desafios e envia individualmente o PDF pelo ambiente acadêmico. O ZIP é uma cópia opcional do código. Oriente a turma a exportar backups quando precisar trocar de computador.
 
 O ambiente de visualização usa um iframe de origem opaca, sem acesso ao LocalStorage do FrontLab. O laboratório de APIs usa dados locais. Os resultados automáticos representam critérios observáveis e podem ser alterados no navegador. Revise a interface, o código e a justificativa antes de atribuir a nota.
 

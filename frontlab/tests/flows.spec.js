@@ -65,14 +65,17 @@ test('estudante, editor, validação, rascunho, reflexão e arquivos finais',asy
   await expect(page.locator('textarea').first()).toHaveValue('Cadastros sem estrutura.');
   await expect(page.getByText('Aprovado',{exact:true})).toHaveCount(3);
   for(const textarea of await page.locator('textarea').all())await textarea.fill('Resposta reflexiva de teste.');
-  await page.getByRole('button',{name:'Finalizar entrega'}).click();
   const pdf = page.waitForEvent('download');
-  await page.getByRole('button',{name:'Baixar PDF'}).click();
+  await page.getByRole('button',{name:'Finalizar e baixar PDF'}).click();
   const downloaded=await pdf;
   expect(downloaded.suggestedFilename()).toBe('FrontLab_LAB01_20261234_Joana_da_Silva_Noite.pdf');
   const report=await readFile(await downloaded.path());
   expect(report.subarray(0,5).toString()).toBe('%PDF-');
   expect(report.toString('latin1')).toContain('Turmas de LAB');
+  const repeatPdf=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Baixar PDF novamente'}).click();
+  expect((await repeatPdf).suggestedFilename()).toBe(downloaded.suggestedFilename());
+  await page.getByText('Guardar uma cópia do código',{exact:true}).click();
   const zip=page.waitForEvent('download');
   await page.getByRole('button',{name:'Exportar projeto ZIP'}).click();
   const archive=await JSZip.loadAsync(await readFile(await (await zip).path()));
@@ -83,13 +86,13 @@ test('estudante, editor, validação, rascunho, reflexão e arquivos finais',asy
   expect(errors).toEqual([]);
 });
 
-test('guia público, as 12 atividades, tema e navegação móvel',async({page})=>{
+test('área do estudante, as 12 atividades, tema e navegação móvel',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto(base);
-  await page.getByRole('button',{name:'Acessar guia público'}).click();
-  await expect(page.getByRole('heading',{name:'Guia da professora'})).toBeVisible();
-  await page.getByRole('button',{name:'Painel',exact:true}).click();
+  await expect(page.getByRole('dialog').getByRole('button',{name:'Recuperar um backup'})).toBeVisible();
   await identify(page,'Manhã');
+  await expect(page.getByText('Guia da professora',{exact:true})).toHaveCount(0);
+  await expect(page.locator('.topbar')).toHaveCSS('background-color','rgb(101, 19, 39)');
   await expect(page.getByText('Turma da manhã',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Tema escuro'}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
@@ -119,8 +122,7 @@ test('backup recuperável e identificação determinística',async({page})=>{
   page.on('dialog',dialog=>dialog.accept());
   await page.getByRole('button',{name:'Excluir meus dados'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button',{name:'Acessar guia público'}).click();
-  await page.getByRole('button',{name:'Configurações',exact:true}).click();
+  await page.getByRole('button',{name:'Recuperar um backup'}).click();
   await page.locator('#backup-file').setInputFiles({name:'FrontLab_backup.json',mimeType:'application/json',buffer:await readFile(await file.path())});
   await expect(page.getByRole('heading',{name:'Olá, Joana.'})).toBeVisible();
   await openLab(page,1);
