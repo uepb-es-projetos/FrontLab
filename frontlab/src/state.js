@@ -4,7 +4,7 @@ export const files = ['html','css','js'];
 export const prompts = [
   'Qual problema foi apresentado?', 'Qual solução você implementou?',
   'Quais conceitos de front-end foram utilizados?', 'Quais dificuldades você encontrou?',
-  'Como você testou sua solução?', 'O que você poderia melhorar?'
+  'Qual teste você fez? O que esperava e o que aconteceu?', 'O que você poderia melhorar?'
 ];
 export function activity(profile, lab) {
   const input = (profile?.registration.trim() || 'visitante') + ':' + lab.id;
@@ -25,6 +25,7 @@ export function load(raw) {
   if (p !== null && (!p || typeof p.name !== 'string' || !p.name.trim() || typeof p.registration !== 'string' || !p.registration.trim() || !['Manhã','Noite'].includes(p.shift))) throw new Error('Identificação inválida.');
   for (const [id, work] of Object.entries(data.work)) {
     if (!/^(?:[1-9]|1[0-2])$/.test(id) || !work?.code || !files.every(file=>typeof work.code[file]==='string') || !Array.isArray(work.answers) || work.answers.length !== prompts.length || work.answers.some(answer=>typeof answer!=='string') || !Number.isInteger(work.hints) || work.hints<0 || work.hints>3 || !Number.isInteger(work.attempts) || work.attempts<0 || !Array.isArray(work.results) || work.results.length>10 || work.results.some(r=>!r || typeof r.title!=='string' || typeof r.help!=='string' || !['Aprovado','Reprovado','Erro de execução'].includes(r.status)) || typeof work.submitted!=='boolean') throw new Error('Atividade incompatível no backup.');
+    if (work.practice !== undefined && (!work.practice || !files.every(file => typeof work.practice[file] === 'string'))) throw new Error('Prática incompatível no backup.');
   }
   if (data.history.some(e=>!e || typeof e.text!=='string' || !Number.isFinite(Date.parse(e.at)))) throw new Error('Histórico inválido.');
   return data;

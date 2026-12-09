@@ -1,4 +1,4 @@
-# FrontLab · UEPB
+# Laboratórios de front-end · UEPB
 
 Laboratório prático de front-end para as turmas de LAB da manhã e da noite.
 

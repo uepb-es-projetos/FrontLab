@@ -1,4 +1,4 @@
-# FrontLab — Turmas de LAB · UEPB
+# Laboratórios de front-end — Turmas de LAB · UEPB
 
 Laboratório prático de front-end para as turmas da manhã e da noite. O aplicativo é estático e usa o armazenamento local do navegador. Os estudantes podem usar uma instalação publicada sem conta ou ferramentas adicionais.
 
@@ -27,6 +27,6 @@ Os fontes dos laboratórios ficam em `src/labs.js`. Cada entrada define exemplos
 
 Compartilhe o endereço publicado com as turmas da manhã e da noite. Cada estudante cadastra a identificação, desenvolve os desafios e envia individualmente o PDF pelo ambiente acadêmico. O ZIP é uma cópia opcional do código. Oriente a turma a exportar backups quando precisar trocar de computador.
 
-O ambiente de visualização usa um iframe de origem opaca, sem acesso ao LocalStorage do FrontLab. O laboratório de APIs usa dados locais. Os resultados automáticos representam critérios observáveis e podem ser alterados no navegador. Revise a interface, o código e a justificativa antes de atribuir a nota.
+O ambiente de visualização usa um iframe de origem opaca, sem acesso ao LocalStorage do Laboratórios de front-end. O laboratório de APIs usa dados locais. Os resultados automáticos representam critérios observáveis e podem ser alterados no navegador. Revise a interface, o código e a justificativa antes de atribuir a nota.
 
 O PDF inclui códigos, resultados e reflexões. A captura da interface não está incluída na exportação. Projetos que dependam de serviços remotos ou de arquivos extras adicionados fora do editor precisam dessas dependências para funcionar após a extração.

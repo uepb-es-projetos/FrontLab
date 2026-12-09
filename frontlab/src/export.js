@@ -1,6 +1,6 @@
 import {activity, progress, prompts} from './state.js';
 
-const filename = (lab, profile) => ['FrontLab','LAB'+String(lab.id).padStart(2,'0'),profile.registration,profile.name,profile.shift]
+const filename = (lab, profile) => ['Laboratorio','LAB'+String(lab.id).padStart(2,'0'),profile.registration,profile.name,profile.shift]
   .map(value=>value.normalize('NFC').replace(/[^\p{L}\p{N}-]+/gu,'_').replace(/^_+|_+$/g,'')).join('_');
 
 export function save(blob, name) {
@@ -25,7 +25,7 @@ export async function exportProject(format, lab, profile, work) {
     doc.setTextColor(255,255,255);
     doc.setFont('helvetica','bold');
     doc.setFontSize(10);
-    doc.text('UEPB  /  Turmas de LAB  /  FrontLab',margin,12);
+    doc.text('UEPB  /  Turmas de LAB  /  Laboratórios de front-end',margin,12);
     doc.setTextColor(46,30,34);
   }
   function paragraph(text, {size=10,font='helvetica',weight='normal'}={}) {

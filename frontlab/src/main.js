@@ -8,6 +8,7 @@ import {css} from '@codemirror/lang-css';
 import {javascript} from '@codemirror/lang-javascript';
 import {oneDark} from '@codemirror/theme-one-dark';
 import {labs} from './labs.js';
+import {practice} from './practice.js';
 import {key,empty,load,activity,fresh,progress,status,prompts,files} from './state.js';
 import {frame,validate} from './runner.js';
 import {exportProject,save} from './export.js';
@@ -20,7 +21,7 @@ const date=value=>new Date(value).toLocaleString('pt-BR',{dateStyle:'short',time
 const labels={html:'HTML',css:'CSS',js:'JavaScript'};
 const languages={html,css,js:javascript};
 let previewObserver;
-let state=empty(), page='dashboard', activeLab, editor, preview, timer, toastTimer, workMode='learn', currentFile='html', viewport=375, mobilePane='code', exampleCode, consoleLines=[];
+let state=empty(), page='catalog', activeLab, editor, preview, timer, toastTimer, workMode='learn', currentFile='html', viewport=375, mobilePane='code', exampleCode, practiceFeedback, consoleLines=[];
 try {const previous=localStorage.getItem(key);if(previous)state=load(previous);}catch{toast('O progresso armazenado não pôde ser recuperado.');}
 
 function toast(message){notice.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{notice.textContent='';},4200);}
@@ -34,51 +35,39 @@ function record(text){
   persist();
 }
 function navigate(destination,lab){
-  page=destination;activeLab=lab;workMode=lab && !state.work[lab.id]?.attempts && files.every(file=>state.work[lab.id]?.code[file]===lab.starter[file])?'learn':'challenge';currentFile='html';mobilePane='code';exampleCode=lab?{html:lab.example,css:'',js:''}:undefined;consoleLines=[];
+  page=destination;activeLab=lab;workMode=lab && !state.work[lab.id]?.attempts && files.every(file=>state.work[lab.id]?.code[file]===lab.starter[file])?'learn':'challenge';currentFile='html';mobilePane='code';practiceFeedback=undefined;exampleCode=lab?{html:lab.example,css:'',js:''}:undefined;consoleLines=[];
   render();window.scrollTo(0,0);document.querySelector('#main')?.focus({preventScroll:true});
 }
 function button(label, action, className='secondary', extra=''){
   return `<button type="button" class="${className}" data-action="${action}" ${extra}>${label}</button>`;
 }
 function meter(value){return `<progress max="100" value="${value}" aria-label="Critérios atendidos">${value}%</progress>`;}
-function profileName(){return state.profile?.name.split(/\s+/)[0];}
 function card(lab){
   const work=state.work[lab.id];
   const amount=progress(work,lab);
   return `<article class="lab-card"><div class="card-top"><span class="lab-number">LAB ${number(lab)}</span><span class="tag">${status(work)}</span></div>
-    <h3>${lab.title}</h3><p>${lab.objective}</p><small><strong>Conteúdos</strong> · ${lab.concepts}</small>
+    <h2>${lab.title}</h2><p>${lab.objective}</p><small><strong>Conteúdos</strong> · ${lab.concepts}</small>
     <div class="card-meta"><span>${lab.level}</span><span>${lab.minutes} min</span></div>
     <div class="meter-label"><span>Critérios atendidos</span><strong>${amount}%</strong></div>${meter(amount)}
     ${button(work?'Abrir laboratório →':'Iniciar laboratório →','lab','card-link',`data-id="${lab.id}"`)}</article>`;
 }
 function shell(content){
-  const links=[['dashboard','Painel','▦'],['catalog','Laboratórios','▤'],['deliveries','Entregas','⇩'],['settings','Configurações','⚙']];
-  app.innerHTML=`<header class="topbar"><a class="brand" href="#" data-action="dashboard"><span class="brand-icon" aria-hidden="true">&lt;/&gt;</span><span>FrontLab<small>TURMAS DE LAB</small></span></a><div class="header-right"><span class="institution">Universidade Estadual da Paraíba</span>${button(state.theme==='dark'?'☀ Tema claro':'◐ Tema escuro','theme','theme')}</div></header>
-  <div class="layout"><aside class="sidebar"><nav aria-label="Navegação principal">${links.map(([id,label,icon])=>`<button data-action="${id}" ${page===id?'aria-current="page"':''}><span aria-hidden="true">${icon}</span>${label}</button>`).join('')}</nav>
-  <section class="account">${state.profile?`<span class="avatar" aria-hidden="true">${esc(profileName().slice(0,1).toUpperCase())}</span><div><strong>${esc(state.profile.name)}</strong><small>Turma da ${state.profile.shift.toLowerCase()}</small></div>`:`<div><strong>Área do estudante</strong><small>Manhã e noite</small></div>`}</section></aside>
+  const links=[['catalog','Laboratórios'],['deliveries','Entregas'],['settings','Configurações']];
+  app.innerHTML=`<header class="topbar"><a class="brand" href="#" data-action="catalog"><span>Turmas de LAB</span></a><div class="header-right"><span class="institution">Universidade Estadual da Paraíba</span>${button(state.theme==='dark'?'Tema claro':'Tema escuro','theme','theme')}</div></header>
+  <div class="layout"><aside class="sidebar"><nav aria-label="Navegação principal">${links.map(([id,label])=>`<button data-action="${id}" ${page===id?'aria-current="page"':''}>${label}</button>`).join('')}</nav>
+  <section class="account">${state.profile?`<div><strong>${esc(state.profile.name)}</strong><small>Turma da ${state.profile.shift.toLowerCase()}</small></div>`:`<div><strong>Área do estudante</strong><small>Manhã e noite</small></div>`}</section></aside>
   <main id="main" tabindex="-1">${content}</main></div>`;
 }
-function dashboard(){
-  const all=Object.entries(state.work);
-  const finished=all.filter(([,w])=>w.submitted).length;
-  const next=labs.find(l=>state.work[l.id]&&!state.work[l.id].submitted)||labs.find(l=>!state.work[l.id])||labs[0];
-  const total=Math.round(finished/12*100);
-  const results=labs.filter(l=>state.work[l.id]?.results.length);
-  return `<section class="hero"><div><p class="course-label">Laboratório prático de front-end · UEPB</p>
-    <h1>${profileName()?'Olá, '+esc(profileName())+'.':'Aprenda front-end na prática.'}</h1>
-    <p>Abra um laboratório, faça o desafio e baixe o PDF para enviar à professora pelo ambiente acadêmico.</p>
-    ${button((state.profile?(state.work[next.id]?'Continuar':'Começar')+' LAB '+number(next):'Começar LAB 01')+' →','lab','hero-button',`data-id="${next.id}"`)}</div>
-    <div class="hero-progress"><strong>${total}%</strong><span>dos laboratórios com PDF pronto</span>${meter(total)}<small>${finished} de 12 laboratórios</small></div></section>
-    <section class="stats" aria-label="Resumo do progresso">${[['PDFs prontos',finished],['Em andamento',all.length-finished],['Por iniciar',12-all.length]].map(([label,value])=>`<article><span>${label}</span><strong>${value}</strong></article>`).join('')}</section>
-    <section><div class="section-heading"><div><h2>Laboratórios</h2><p>Dos fundamentos da web ao projeto integrador.</p></div>${button('Ver todos →','catalog','secondary')}</div><div class="cards">${labs.slice(0,3).map(card).join('')}</div></section>
-    <section class="dashboard-details"><article class="panel"><h2>Histórico de atividades</h2>${state.history.length?`<ul class="history">${state.history.slice(0,6).map(e=>`<li>${esc(e.text)}<small>${date(e.at)}</small></li>`).join('')}</ul>`:'<p>Suas validações e entregas aparecem aqui.</p>'}</article>
-    <article class="panel"><h2>Resultados das validações</h2>${results.length?`<ul class="history">${results.map(l=>`<li>LAB ${number(l)} · ${l.title}<small>${progress(state.work[l.id],l)}% dos critérios atendidos</small></li>`).join('')}</ul>`:'<p>Execute uma validação para consultar seus resultados.</p>'}</article></section>`;
+function catalog(){
+  return `<h1>Laboratórios de front-end</h1>
+    <p>Escolha a atividade indicada pela professora. Em cada laboratório, estude o exemplo, tente a prática e resolva o desafio para gerar seu PDF.</p>
+    <div class="cards">${labs.map(card).join('')}</div>`;
 }
 function identification(required){
   return `<form id="profile-form" class="profile-form"><label>Nome completo<input name="name" autocomplete="name" required maxlength="120" value="${esc(state.profile?.name)}"></label>
     <label>Matrícula<input name="registration" required maxlength="40" value="${esc(state.profile?.registration)}"></label>
     <label>Turma<select name="shift" required><option value="">Selecione</option>${['Manhã','Noite'].map(shift=>`<option ${state.profile?.shift===shift?'selected':''}>${shift}</option>`).join('')}</select></label>
-    <button class="primary">${required?'Entrar no FrontLab':'Salvar identificação'}</button></form>`;
+    <button class="primary">${required?'Acessar laboratórios':'Salvar identificação'}</button></form>`;
 }
 function settings(){
   return `<div class="section-heading"><div><h1>Configurações</h1><p>Gerencie seus dados e seu progresso local.</p></div></div>
@@ -92,13 +81,17 @@ function deliveries(){
   ${started.length?`<div class="cards">${started.map(l=>card(l)).join('')}</div>`:'<section class="panel"><h2>Nenhum projeto iniciado</h2><p>Escolha um laboratório para criar seu primeiro rascunho.</p>'+button('Ver laboratórios','catalog','primary')+'</section>'}`;
 }
 function instructions(lab, work){
+  const exercise=practice[lab.id-1];
   if(workMode==='learn') return `<h2>Aprender</h2><p>${lab.lesson}</p>
-    <p>O exemplo já está no editor. Confira o que aparece na prévia e compare com o código.</p>`;
-  if(workMode==='practice') return `<h2>Praticar</h2><ol class="criteria"><li>${lab.exercise}</li><li>Clique em <strong>Executar</strong> para conferir a mudança na prévia.</li></ol>
-    <p>Experimente à vontade. O desafio tem seus próprios arquivos.</p>`;
+    <p><strong>Experimente no exemplo.</strong> ${lab.exercise}</p>`;
+  if(workMode==='practice') return `<h2>Praticar</h2>
+    <ol class="criteria"><li>${exercise.task}</li><li>Antes de executar, diga o que espera que aconteça. Depois confira na prévia e use <strong>Conferir prática</strong> para testar a meta.</li></ol>
+    <p><strong>Meta da prática.</strong> ${exercise.expected}</p>
+    <details><summary>Por que isso funciona?</summary><p><strong>${exercise.question}</strong></p><p>${exercise.explanation}</p></details>`;
   const variant=activity(state.profile,lab);
   return `<h2>O que fazer no desafio</h2><p>${lab.problem}</p><p>${lab.objective}</p>
     <h3>O que o botão Validar confere</h3><ol class="criteria">${lab.checks.map(c=>`<li>${c.title}</li>`).join('')}</ol>
+    <p><strong>Teste antes de entregar.</strong> ${lab.manualTest} Conte no PDF o que esperava e o que aconteceu.</p>
     <details ${work.hints?'open':''}><summary>Dicas para quando precisar</summary>
     ${lab.hints.slice(0,work.hints).map((hint,i)=>`<div class="hint"><strong>Dica ${i+1}</strong><p>${esc(hint)}</p></div>`).join('')}
     ${work.hints<3?button('Mostrar dica '+(work.hints+1),'hint'):''}</details>
@@ -115,11 +108,12 @@ function workspace(){
       ${challenge?button('Ir para a entrega','go-delivery','secondary'):button(workMode==='learn'?'Avançar para a prática':'Abrir o desafio','stage','primary',`data-stage="${workMode==='learn'?'practice':'challenge'}"`)}</div></section>
     <div class="mobile-panes" aria-label="Painéis">${[['code','Editor'],['result','Resultado']].map(([id,label])=>button(label,'pane','stage',`data-pane="${id}" aria-pressed="${mobilePane===id}"`)).join('')}</div>
     <div class="workbench" data-pane="${mobilePane}">
-      <section class="lab-panel code" aria-label="Editor"><div class="panel-top"><strong>${challenge?'Seu código':'Código do exemplo'}</strong>${button('Tela cheia','fullscreen','text-button')}</div>
+      <section class="lab-panel code" aria-label="Editor"><div class="panel-top"><strong>${challenge?'Seu código':workMode==='practice'?'Código da prática':'Código do exemplo'}</strong>${button('Tela cheia','fullscreen','text-button')}</div>
       <div class="file-tabs" aria-label="Arquivos">${files.map(f=>button(labels[f],'file','stage',`data-file="${f}" aria-pressed="${currentFile===f}"`)).join('')}</div><div id="editor"></div>
-      <div class="actions work-actions">${button('Executar','run',challenge?'secondary':'primary')}${challenge?button('Validar','validate','primary'):''}${button('Restaurar código inicial','reset-code','text-button')}</div>${challenge?'<small class="autosave">Seu código é salvo neste navegador enquanto você digita.</small>':''}</section>
+      <div class="actions work-actions">${button('Executar','run',challenge?'secondary':'primary')}${challenge?button('Validar','validate','primary'):workMode==='practice'?button('Conferir prática','check-practice','primary'):''}${button('Restaurar código inicial','reset-code','text-button')}</div>${challenge?'<small class="autosave">Seu código é salvo neste navegador enquanto você digita.</small>':''}</section>
       <section class="lab-panel result" aria-label="Visualização e resultados"><div class="panel-top"><strong>Prévia da página</strong><label><span class="sr-only">Largura da visualização</span><select id="viewport"><option value="1024" ${viewport===1024?'selected':''}>Desktop · 1024 px</option><option value="768" ${viewport===768?'selected':''}>Tablet · 768 px</option><option value="375" ${viewport===375?'selected':''}>Celular · 375 px</option></select></label></div>
       <div id="preview" tabindex="0" aria-label="Visualização com rolagem"></div><details class="console"><summary>Console do JavaScript</summary><pre id="console-output" aria-live="polite"></pre>${button('Limpar','clear-console','text-button')}</details>
+      ${workMode==='practice'?`<section class="validation" id="practice-feedback" tabindex="-1" aria-live="polite">${practiceResult()}</section>`:''}
       ${challenge?`<section class="validation" tabindex="-1"><h3>Resultado da validação <span id="score">${progress(work,lab)}%</span></h3><div id="checks">${resultList(lab,work)}</div><small>Indicador de requisitos atendidos. A nota final é atribuída pela professora.</small></section>`:''}</section>
     </div>
     ${challenge?`<section class="panel submission" id="entrega-pdf" tabindex="-1"><h2>Entregar em PDF</h2><p>Responda às seis perguntas e clique em <strong>Finalizar e baixar PDF</strong>. Envie esse PDF à professora pelo ambiente acadêmico. Você pode finalizar com critérios pendentes.</p>
@@ -134,15 +128,55 @@ function resultList(lab,work){
 function render(){
   clearTimeout(timer);previewObserver?.disconnect();preview?.dispose();preview=undefined;editor?.destroy();editor=undefined;
   document.documentElement.dataset.theme=state.theme;
-  const views={dashboard,catalog:()=>`<h1>Laboratórios</h1><p>Aprenda, pratique e resolva desafios profissionais.</p><div class="cards">${labs.map(card).join('')}</div>`,deliveries,settings,lab:workspace};
+  const views={catalog,deliveries,settings,lab:workspace};
   shell(views[page]());
-  if(!state.profile && page==='dashboard'){
+  if(!state.profile && page==='catalog'){
     app.insertAdjacentHTML('beforeend',`<dialog id="onboarding" aria-labelledby="onboarding-title"><h2 id="onboarding-title">Identificação do estudante</h2><p>Seu nome, matrícula e turma serão incluídos nas entregas. Os dados ficam no seu navegador.</p>${identification(true)}<div class="actions"><button data-action="settings" class="text-button">Recuperar um backup</button></div></dialog>`);
     document.querySelector('#onboarding').showModal();
   }
   if(page==='lab'){mountEditor();runPreview();refreshConsole();}
 }
-function workingCode(){return workMode==='challenge'?state.work[activeLab.id].code:exampleCode;}
+function starterPractice(){
+  return {html:'',css:'',js:'',...practice[activeLab.id-1].starter};
+}
+function workingCode(){
+  const work=state.work[activeLab.id];
+  if(workMode==='challenge')return work.code;
+  if(workMode==='practice')return work.practice??=starterPractice();
+  return exampleCode;
+}
+function practiceResult(){
+  const exercise=practice[activeLab.id-1];
+  const feedback={
+    Aprovado:'Funcionou. Explique por que a mudança resolveu o problema e use a mesma ideia no desafio.',
+    Reprovado:'A meta ainda não foi atingida. Compare a prévia com o resultado esperado, ajuste o código e confira de novo.',
+    'Erro de execução':'Houve um erro durante a execução. Abra o console, corrija o erro e tente novamente.'
+  };
+  return `<h3>Resultado da prática</h3><p>${exercise.expected}</p><p>${feedback[practiceFeedback]??'Clique em Conferir prática para testar sua alteração.'}</p>`;
+}
+async function checkPractice(target){
+  const lab=activeLab;
+  const solution=workingCode();
+  const snapshot={...solution};
+  const exercise=practice[lab.id-1];
+  target.disabled=true;
+  target.textContent='Conferindo…';
+  try{
+    const results=await Promise.all((exercise.widths??[viewport]).map(width=>validate(snapshot,[exercise.check],width,entry=>{
+      if(activeLab===lab && workMode==='practice')log(entry);
+    })));
+    if(activeLab!==lab || workMode!=='practice' || solution!==workingCode() || files.some(file=>snapshot[file]!==solution[file]))return;
+    const statuses=results.map(([result])=>result.status);
+    practiceFeedback=statuses.includes('Erro de execução')?'Erro de execução':statuses.every(status=>status==='Aprovado')?'Aprovado':'Reprovado';
+    const feedback=document.querySelector('#practice-feedback');
+    feedback.innerHTML=practiceResult();
+    showPane('result');
+    feedback.focus();
+  }finally{
+    target.disabled=false;
+    target.textContent='Conferir prática';
+  }
+}
 function invalidate(work, clearResults){
   work.submitted=false;
   if(clearResults)work.results=[];
@@ -173,6 +207,11 @@ function mountEditor(){
           if(!update.docChanged)return;
           workingCode()[file]=update.state.doc.toString();
           if(workMode==='challenge'){invalidate(state.work[activeLab.id],true);persist();}
+          if(workMode==='practice'){
+            practiceFeedback=undefined;
+            document.querySelector('#practice-feedback').innerHTML=practiceResult();
+            persist();
+          }
           clearTimeout(timer);timer=setTimeout(runPreview,430);
         })]
     })
@@ -233,17 +272,17 @@ app.addEventListener('click',async event=>{
   event.preventDefault();
   const action=target.dataset.action;
   const work=activeLab&&state.work[activeLab.id];
-  if(['dashboard','catalog','deliveries','settings'].includes(action)){navigate(action);return;}
+  if(['catalog','deliveries','settings'].includes(action)){navigate(action);return;}
   switch(action){
     case 'theme': state.theme=state.theme==='dark'?'light':'dark';persist();render();break;
     case 'lab': {
-      if(!state.profile){navigate('dashboard');break;}
+      if(!state.profile){navigate('catalog');break;}
       const lab=labs[Number(target.dataset.id)-1];
       if(!state.work[lab.id]){state.work[lab.id]=fresh(lab);record(`LAB ${number(lab)} · Atividade iniciada`);}
       navigate('lab',lab);break;
     }
     case 'stage':
-      workMode=target.dataset.stage;currentFile='html';
+      workMode=target.dataset.stage;currentFile=workMode==='practice'?practice[activeLab.id-1].file:'html';practiceFeedback=undefined;
       if(workMode!=='challenge')exampleCode??={html:activeLab.example,css:'',js:''};
       mobilePane='code';render();
       document.querySelector('#lab-instructions').focus({preventScroll:true});
@@ -262,22 +301,24 @@ app.addEventListener('click',async event=>{
       break;
     case 'run': runPreview();showPane('result');document.querySelector('#preview').scrollIntoView({block:'nearest'});break;
     case 'clear-console': consoleLines=[];refreshConsole();break;
+    case 'check-practice': await checkPractice(target);break;
     case 'validate': await runValidation(target);break;
     case 'hint': work.hints++;invalidate(work,false);persist();render();app.querySelector('[data-action="hint"]')?.focus();break;
     case 'reset-code':
       if(confirm('Restaurar os três arquivos desta etapa? As alterações nesses arquivos serão substituídas.')){
         if(workMode==='challenge'){work.code={...activeLab.starter};invalidate(work,true);persist();}
+        else if(workMode==='practice'){work.practice=starterPractice();practiceFeedback=undefined;persist();}
         else exampleCode={html:activeLab.example,css:'',js:''};
         render();toast('Código inicial restaurado.');
       }break;
     case 'fullscreen':
       try{if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.workbench').requestFullscreen();}
       catch{toast('A tela cheia está indisponível neste navegador.');}break;
-    case 'backup': save(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'FrontLab_backup.json');toast('Backup preparado.');break;
+    case 'backup': save(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'Laboratorios_backup.json');toast('Backup preparado.');break;
     case 'restore-backup': document.querySelector('#backup-file').click();break;
     case 'clear':
       if(confirm('Excluir identificação, rascunhos e todo o histórico deste navegador?')){
-        state=empty();persist();navigate('dashboard');toast('Dados locais removidos.');
+        state=empty();persist();navigate('catalog');toast('Dados locais removidos.');
       }break;
     case 'pdf':
     case 'zip':
@@ -305,7 +346,7 @@ app.addEventListener('submit',async event=>{
     if(!name||!registration){toast('Preencha seu nome e sua matrícula.');return;}
     if(state.profile&&state.profile.registration!==registration&&Object.keys(state.work).length&&!confirm('A mudança de matrícula atualiza os identificadores das suas atividades. Continuar?'))return;
     state.profile={name,registration,shift:fields.get('shift')};
-    persist();navigate(page==='settings'?'settings':'dashboard');toast('Identificação salva.');
+    persist();navigate(page==='settings'?'settings':'catalog');toast('Identificação salva.');
   }
   if(event.target.id==='submission-form'){
     const work=state.work[activeLab.id];
@@ -334,7 +375,7 @@ app.addEventListener('change',async event=>{
   try{
     if(file.size>10*1024*1024)throw new Error('Backup acima de 10 MB.');
     const imported=load(await file.text());
-    if(confirm('Substituir os dados atuais pelos dados deste backup?')){state=imported;persist();navigate('dashboard');toast('Backup importado.');}
+    if(confirm('Substituir os dados atuais pelos dados deste backup?')){state=imported;persist();navigate('catalog');toast('Backup importado.');}
   }catch(error){toast('Falha ao importar. '+error.message);}
   event.target.value='';
 });

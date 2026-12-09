@@ -25,8 +25,8 @@ async function identify(page,shift='Noite'){
   await dialog.getByLabel('Nome completo').fill('Joana da Silva');
   await dialog.getByLabel('Matrícula').fill('20261234');
   await dialog.getByLabel('Turma').selectOption(shift);
-  await dialog.getByRole('button',{name:'Entrar no FrontLab'}).click();
-  await expect(page.getByRole('heading',{name:'Olá, Joana.'})).toBeVisible();
+  await dialog.getByRole('button',{name:'Acessar laboratórios'}).click();
+  await expect(page.getByRole('heading',{name:'Laboratórios de front-end'})).toBeVisible();
 }
 async function openLab(page, index){
   await page.getByRole('button',{name:'Laboratórios',exact:true}).click();
@@ -68,7 +68,7 @@ test('estudante, editor, validação, rascunho, reflexão e arquivos finais',asy
   const pdf = page.waitForEvent('download');
   await page.getByRole('button',{name:'Finalizar e baixar PDF'}).click();
   const downloaded=await pdf;
-  expect(downloaded.suggestedFilename()).toBe('FrontLab_LAB01_20261234_Joana_da_Silva_Noite.pdf');
+  expect(downloaded.suggestedFilename()).toBe('Laboratorio_LAB01_20261234_Joana_da_Silva_Noite.pdf');
   const report=await readFile(await downloaded.path());
   expect(report.subarray(0,5).toString()).toBe('%PDF-');
   expect(report.toString('latin1')).toContain('Turmas de LAB');
@@ -86,12 +86,15 @@ test('estudante, editor, validação, rascunho, reflexão e arquivos finais',asy
   expect(errors).toEqual([]);
 });
 
-test('área do estudante, as 12 atividades, tema e navegação móvel',async({page})=>{
+test('as 12 práticas começam com uma meta ainda não atingida',async({page})=>{
+  test.setTimeout(60000);
   await page.setViewportSize({width:390,height:844});
   await page.goto(base);
   await expect(page.getByRole('dialog').getByRole('button',{name:'Recuperar um backup'})).toBeVisible();
   await identify(page,'Manhã');
   await expect(page.getByText('Guia da professora',{exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Painel',exact:true})).toHaveCount(0);
+  await expect(page.getByText('FrontLab',{exact:true})).toHaveCount(0);
   await expect(page.locator('.topbar')).toHaveCSS('background-color','rgb(101, 19, 39)');
   await expect(page.getByText('Turma da manhã',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Tema escuro'}).click();
@@ -103,7 +106,8 @@ test('área do estudante, as 12 atividades, tema e navegação móvel',async({pa
     await expect(page.getByRole('heading',{name:'Praticar',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'Editor',exact:true}).click();
     await expect(page.locator('.cm-content')).toBeVisible();
-    await page.getByRole('button',{name:'Resultado',exact:true}).click();
+    await page.getByRole('button',{name:'Conferir prática'}).click();
+    await expect(page.locator('#practice-feedback')).toContainText('A meta ainda não foi atingida');
     await expect(page.locator('#preview iframe')).toBeVisible();
   }
   await page.locator('#viewport').selectOption('375');
@@ -124,7 +128,7 @@ test('backup recuperável e identificação determinística',async({page})=>{
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button',{name:'Recuperar um backup'}).click();
   await page.locator('#backup-file').setInputFiles({name:'FrontLab_backup.json',mimeType:'application/json',buffer:await readFile(await file.path())});
-  await expect(page.getByRole('heading',{name:'Olá, Joana.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Laboratórios de front-end'})).toBeVisible();
   await openLab(page,1);
   await expect(page.locator('.challenge-id')).toHaveText(headline);
 });
@@ -160,9 +164,9 @@ test('console e privacidade do iframe',async({page})=>{
 test('página inicial abre a compilação pelo caminho relativo do Pages',async({page})=>{
   await page.goto('https://frontlab.test/FrontLab/');
   await expect(page.getByRole('heading',{name:'Turmas de LAB',exact:true})).toBeVisible();
-  await page.getByRole('link',{name:'Acessar FrontLab'}).click();
+  await page.getByRole('link',{name:'Abrir laboratórios'}).click();
   await expect(page).toHaveURL('https://frontlab.test/FrontLab/frontlab/');
-  await expect(page).toHaveTitle('FrontLab · Turmas de LAB · UEPB');
+  await expect(page).toHaveTitle('Laboratórios de front-end · Turmas de LAB · UEPB');
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 
@@ -177,21 +181,28 @@ test('formulário executa a regra nativa e confirma o envio válido',async({page
   await expect(page.getByText('Aprovado',{exact:true})).toHaveCount(2);
 });
 
-test('percurso inicial guia da explicação até a validação no celular',async({page})=>{
+test('prática de HTML dá feedback, salva o rascunho e mantém o desafio independente',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto(base);
   await identify(page);
-  await page.getByRole('button',{name:'Começar LAB 01'}).click();
+  await page.locator('.lab-card').first().getByRole('button').click();
   await expect(page.getByRole('heading',{name:'Aprender',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Avançar para a prática'}).click();
-  await expect(page.getByText('Na aba HTML, mude o texto',{exact:false})).toBeVisible();
+  await expect(page.getByText('O rótulo E-mail não leva ao campo.',{exact:false})).toBeVisible();
+  await page.getByRole('button',{name:'Conferir prática'}).click();
+  await expect(page.locator('#practice-feedback')).toContainText('A meta ainda não foi atingida');
   await page.getByRole('button',{name:'Ir para o editor'}).click();
-  await edit(page,'HTML','<h1>Cadastro de estudantes</h1>');
-  await page.getByRole('button',{name:'Executar',exact:true}).click();
-  await expect(page.frameLocator('#preview iframe').getByRole('heading',{name:'Cadastro de estudantes'})).toBeVisible();
+  const solution='<main><h1>Contato</h1><label>E-mail <input type="email"></label></main>';
+  await edit(page,'HTML',solution);
+  await page.getByRole('button',{name:'Conferir prática'}).click();
+  await expect(page.locator('#practice-feedback')).toContainText('Funcionou.');
+  await page.reload();
+  await page.locator('.lab-card').first().getByRole('button').click();
+  await page.getByRole('button',{name:'Praticar',exact:true}).click();
+  await expect(page.locator('.cm-content')).toHaveText(solution);
   await page.getByRole('button',{name:'Abrir o desafio'}).click();
-  await expect(page.getByRole('heading',{name:'O que fazer no desafio'})).toBeVisible();
-  await expect(page.locator('.cm-content')).not.toHaveText('Cadastro de estudantes');
+  await expect(page.getByText('Teste antes de entregar.',{exact:true})).toBeVisible();
+  await expect(page.locator('.cm-content')).not.toHaveText(solution);
   await page.getByRole('button',{name:'Validar',exact:true}).click();
   await expect(page.getByText('Reprovado',{exact:true}).first()).toBeVisible();
 });

@@ -145,9 +145,24 @@ const objectives = [
   'Executar testes de fronteira e confirmar o fluxo de sucesso.',
   'Integrar estrutura, layout, comportamento, testes e documentação.'
 ];
+const manualTests = [
+  'Use Tab para passar pelos campos em ordem. Depois clique no rótulo E-mail e veja se ele leva ao campo correto.',
+  'Compare o cartão antes e depois. Passe o mouse sobre o botão e confira se seu texto continua legível.',
+  'Abra a prévia em 1024 px. Confirme que os três cartões ficam na mesma linha sem sobrepor o cabeçalho.',
+  'Alterne entre 375, 768 e 1024 px. Procure barras horizontais e conteúdo cortado nas três larguras.',
+  'Crie duas tarefas com nomes diferentes. Conclua a segunda e exclua a primeira. A segunda deve permanecer concluída.',
+  'Tente enviar vazio, depois com e-mail malformado e, por fim, com dados válidos. Observe em qual caso aparece a confirmação.',
+  'Navegue da busca ao botão usando Tab. Confira se o foco é visível e se clicar no rótulo ativa o campo.',
+  'Carregue os produtos, simule uma falha e carregue de novo. Confira se a tela se recupera e volta a mostrar a lista.',
+  'Acrescente um quarto produto aos dados. Confirme que o cartão surge com a mesma estrutura, sem duplicar HTML.',
+  'Com o console aberto, calcule os totais para 1 e 3 unidades. Depois confira se o resultado aparece de forma legível.',
+  'Teste 0, 1, 5 e 6. Anote quais tentativas foram bloqueadas e quais geraram confirmação.',
+  'Em 375 e 1024 px, abra o catálogo. Com o teclado, envie um e-mail inválido e um válido e compare os resultados.'
+];
 labs.forEach((entry, index) => Object.assign(entry, {
   id: index + 1,
   minutes: units[index],
   objective: objectives[index],
+  manualTest: manualTests[index],
   level: index < 4 ? 'Iniciante' : index < 11 ? 'Intermediário' : 'Integrador'
 }));
