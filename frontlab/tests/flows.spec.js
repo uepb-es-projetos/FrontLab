@@ -50,11 +50,13 @@ test('estudante, editor, validação, rascunho, reflexão e arquivos finais',asy
   await edit(page,'CSS','h1 { color: #17624b; }');
   await edit(page,'JavaScript','console.log("FrontLab funcionando");');
   await page.getByRole('button',{name:'Executar'}).click();
+  await page.getByText('Console do JavaScript',{exact:true}).click();
   await expect(page.locator('#console-output')).toContainText('FrontLab funcionando');
   const preview=page.frameLocator('#preview iframe');
   await expect(preview.getByRole('heading',{name:'Cadastro'})).toHaveCSS('color','rgb(23, 98, 75)');
   await page.getByRole('button',{name:'Validar',exact:true}).click();
   await expect(page.getByText('Aprovado',{exact:true})).toHaveCount(3);
+  await page.getByText('Dicas para quando precisar',{exact:true}).click();
   await page.getByRole('button',{name:'Mostrar dica 1'}).click();
   await expect(page.getByText('Organize a página por função.')).toBeVisible();
   await page.locator('textarea').first().fill('Cadastros sem estrutura.');
@@ -107,7 +109,7 @@ test('backup recuperável e identificação determinística',async({page})=>{
   await page.goto(base);
   await identify(page);
   await openLab(page,1);
-  const headline=await page.locator('.brief .eyebrow').textContent();
+  const headline=await page.locator('.challenge-id').textContent();
   await page.getByRole('button',{name:'Configurações',exact:true}).click();
   const waiting=page.waitForEvent('download');
   await page.getByRole('button',{name:'Exportar backup'}).click();
@@ -120,7 +122,7 @@ test('backup recuperável e identificação determinística',async({page})=>{
   await page.locator('#backup-file').setInputFiles({name:'FrontLab_backup.json',mimeType:'application/json',buffer:await readFile(await file.path())});
   await expect(page.getByRole('heading',{name:'Olá, Joana.'})).toBeVisible();
   await openLab(page,1);
-  await expect(page.locator('.brief .eyebrow')).toHaveText(headline);
+  await expect(page.locator('.challenge-id')).toHaveText(headline);
 });
 
 test('valida ambos os tamanhos do desafio de responsividade',async({page})=>{
@@ -167,4 +169,23 @@ test('formulário executa a regra nativa e confirma o envio válido',async({page
   await edit(page,'JavaScript','document.querySelector("form").onsubmit = event => { event.preventDefault(); document.querySelector("[role=status]").textContent = "Cadastro confirmado"; };');
   await page.getByRole('button',{name:'Validar',exact:true}).click();
   await expect(page.getByText('Aprovado',{exact:true})).toHaveCount(2);
+});
+
+test('percurso inicial guia da explicação até a validação no celular',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base);
+  await identify(page);
+  await page.getByRole('button',{name:'Começar LAB 01'}).click();
+  await expect(page.getByRole('heading',{name:'Aprender',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Avançar para a prática'}).click();
+  await expect(page.getByText('Na aba HTML, mude o texto',{exact:false})).toBeVisible();
+  await page.getByRole('button',{name:'Ir para o editor'}).click();
+  await edit(page,'HTML','<h1>Cadastro de estudantes</h1>');
+  await page.getByRole('button',{name:'Executar',exact:true}).click();
+  await expect(page.frameLocator('#preview iframe').getByRole('heading',{name:'Cadastro de estudantes'})).toBeVisible();
+  await page.getByRole('button',{name:'Abrir o desafio'}).click();
+  await expect(page.getByRole('heading',{name:'O que fazer no desafio'})).toBeVisible();
+  await expect(page.locator('.cm-content')).not.toHaveText('Cadastro de estudantes');
+  await page.getByRole('button',{name:'Validar',exact:true}).click();
+  await expect(page.getByText('Reprovado',{exact:true}).first()).toBeVisible();
 });

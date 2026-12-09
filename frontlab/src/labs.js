@@ -8,7 +8,7 @@ export const labs = [
     'Estrutura HTML, títulos, links, imagens, listas, formulários, semântica',
     'O navegador organiza tags em uma árvore. Use main para o conteúdo principal, h1 para o assunto e label para nomear cada campo. Links têm href e imagens informativas precisam de texto alternativo.',
     '<main><h1>Inscrição</h1><!-- O label aponta para o id do campo --><label for="nome">Nome</label><input id="nome"></main>',
-    'Execute o exemplo. Clique no rótulo, altere o id do campo e teste novamente. Acrescente um link e uma lista com dois documentos.',
+    'Na aba HTML, mude o texto Inscrição para Cadastro de estudantes. Clique em Executar e procure o novo título na prévia. Depois clique no rótulo Nome: o cursor deve ir para o campo. Experimente trocar apenas o id do campo e confira o que muda.',
     ['Organize a página por função.', 'Use um formulário dentro de main e associe cada rótulo pelo id.', '<label for="email">E-mail</label><input id="email" type="email" required>'],
     '<div>Cadastro de estudantes</div><input placeholder="Nome"><input placeholder="E-mail">', '', '',
     [check('Área principal com título', 'Coloque um h1 com texto em main.', () => !!document.querySelector('main h1')?.textContent.trim()),
