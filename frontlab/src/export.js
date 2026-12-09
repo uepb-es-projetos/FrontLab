@@ -25,7 +25,7 @@ export async function exportProject(format, lab, profile, work) {
     doc.setTextColor(255,255,255);
     doc.setFont('helvetica','bold');
     doc.setFontSize(10);
-    doc.text('UEPB  /  Engenharia de Software II  /  FrontLab',margin,12);
+    doc.text('UEPB  /  Turmas de LAB  /  FrontLab',margin,12);
     doc.setTextColor(29,44,39);
   }
   function paragraph(text, {size=10,font='helvetica',weight='normal'}={}) {

@@ -1,4 +1,4 @@
-# FrontLab — Engenharia de Software II · UEPB
+# FrontLab — Turmas de LAB · UEPB
 
 Laboratório prático de front-end para as turmas da manhã e da noite. O aplicativo é estático e usa o armazenamento local do navegador. Os estudantes podem usar uma instalação publicada sem conta ou ferramentas adicionais.
 

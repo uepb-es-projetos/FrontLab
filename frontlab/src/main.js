@@ -53,7 +53,7 @@ function card(lab){
 }
 function shell(content){
   const links=[['dashboard','Painel','▦'],['catalog','Laboratórios','▤'],['deliveries','Entregas','⇩'],['guide','Guia da professora','◎'],['settings','Configurações','⚙']];
-  app.innerHTML=`<header class="topbar"><a class="brand" href="#" data-action="dashboard"><span class="brand-icon" aria-hidden="true">&lt;/&gt;</span><span>FrontLab<small>ENGENHARIA DE SOFTWARE II</small></span></a><div class="header-right"><span class="institution">Universidade Estadual da Paraíba</span>${button(state.theme==='dark'?'☀ Tema claro':'◐ Tema escuro','theme','theme')}</div></header>
+  app.innerHTML=`<header class="topbar"><a class="brand" href="#" data-action="dashboard"><span class="brand-icon" aria-hidden="true">&lt;/&gt;</span><span>FrontLab<small>TURMAS DE LAB</small></span></a><div class="header-right"><span class="institution">Universidade Estadual da Paraíba</span>${button(state.theme==='dark'?'☀ Tema claro':'◐ Tema escuro','theme','theme')}</div></header>
   <div class="layout"><aside class="sidebar"><nav aria-label="Navegação principal">${links.map(([id,label,icon])=>`<button data-action="${id}" ${page===id?'aria-current="page"':''}><span aria-hidden="true">${icon}</span>${label}</button>`).join('')}</nav>
   <section class="account">${state.profile?`<span class="avatar" aria-hidden="true">${esc(profileName().slice(0,1).toUpperCase())}</span><div><strong>${esc(state.profile.name)}</strong><small>Turma da ${state.profile.shift.toLowerCase()}</small></div>`:`<div><strong>Área do estudante</strong><small>Manhã e noite</small></div>`}</section></aside>
   <main id="main" tabindex="-1">${content}</main></div>`;
@@ -88,7 +88,7 @@ function settings(){
 }
 const rubric=[['Atendimento aos requisitos','3,0'],['Funcionalidade da interface','2,0'],['Organização e qualidade do código','2,0'],['Usabilidade e responsividade','1,0'],['Justificativa técnica','2,0'],['Total','10,0']];
 function guide(){
-  return `<h1>Guia da professora</h1><p>Universidade Estadual da Paraíba · Engenharia de Software II · Turmas da manhã e da noite</p>
+  return `<h1>Guia da professora</h1><p>Universidade Estadual da Paraíba · Turmas de LAB da manhã e da noite</p>
     <section class="panel"><h2>Aplicação em sala</h2><p>Comece pelo exemplo interativo, reserve tempo para praticar no editor e peça que cada estudante compare o desafio com os critérios de aceitação. Ao final, revise em dupla os casos de teste e a justificativa técnica.</p><ol class="syllabus">${labs.map(l=>`<li><strong>${l.title} · ${l.minutes} min</strong><p>${l.concepts}. Objetivo prático: ${l.objective} Em sala, ${l.exercise.charAt(0).toLowerCase()+l.exercise.slice(1)}</p></li>`).join('')}</ol></section>
     <section class="panel"><h2>Rubrica sugerida</h2><table><thead><tr><th scope="col">Critério</th><th scope="col">Pontuação</th></tr></thead><tbody>${rubric.map(([criterion,points])=>`<tr><th scope="row">${criterion}</th><td>${points}</td></tr>`).join('')}</tbody></table></section>
     <section class="panel"><h2>Recebimento e revisão</h2><p>Receba o PDF e o ZIP pelo ambiente acadêmico. Extraia o ZIP, abra o index.html e confira os arquivos CSS, JavaScript e validacoes.json. Repita os casos declarados no PDF e revise código, acessibilidade por teclado e comportamento em tela estreita.</p><p>Os resultados indicam atendimento aos critérios automáticos. A avaliação definitiva cabe à professora. Os registros locais podem ser alterados pelo usuário e devem ser conferidos à luz do código entregue.</p></section>`;

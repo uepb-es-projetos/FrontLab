@@ -70,7 +70,9 @@ test('estudante, editor, validação, rascunho, reflexão e arquivos finais',asy
   await page.getByRole('button',{name:'Baixar PDF'}).click();
   const downloaded=await pdf;
   expect(downloaded.suggestedFilename()).toBe('FrontLab_LAB01_20261234_Joana_da_Silva_Noite.pdf');
-  expect((await readFile(await downloaded.path())).subarray(0,5).toString()).toBe('%PDF-');
+  const report=await readFile(await downloaded.path());
+  expect(report.subarray(0,5).toString()).toBe('%PDF-');
+  expect(report.toString('latin1')).toContain('Turmas de LAB');
   const zip=page.waitForEvent('download');
   await page.getByRole('button',{name:'Exportar projeto ZIP'}).click();
   const archive=await JSZip.loadAsync(await readFile(await (await zip).path()));
@@ -155,8 +157,10 @@ test('console e privacidade do iframe',async({page})=>{
 
 test('página inicial abre a compilação pelo caminho relativo do Pages',async({page})=>{
   await page.goto('https://frontlab.test/FrontLab/');
+  await expect(page.getByRole('heading',{name:'Turmas de LAB',exact:true})).toBeVisible();
   await page.getByRole('link',{name:'Acessar FrontLab'}).click();
   await expect(page).toHaveURL('https://frontlab.test/FrontLab/frontlab/');
+  await expect(page).toHaveTitle('FrontLab · Turmas de LAB · UEPB');
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 
