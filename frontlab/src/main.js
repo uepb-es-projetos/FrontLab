@@ -178,7 +178,7 @@ function shell(content) {
   app.innerHTML = `<header class="topbar">
     <a class="brand" href="#" data-action="catalog"><span>FrontLab</span></a>
     <div class="header-right">
-      <span class="institution">Universidade Estadual da Paraíba · Aprender Desconstruindo</span>
+      <span class="institution">Universidade Estadual da Paraíba</span>
       ${button(state.theme === 'dark' ? 'Tema claro' : 'Tema escuro', 'theme', 'theme')}
     </div>
   </header>

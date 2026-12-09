@@ -34,7 +34,7 @@ async function createLabDocument(pageLabel) {
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.text('UEPB  /  FrontLab  /  Aprender Desconstruindo', margin, 12);
+    doc.text('UEPB  /  FrontLab  /  Laboratórios de front-end', margin, 12);
     doc.setTextColor(46, 30, 34);
   }
   function paragraph(text, {size = 10, font = 'helvetica', weight = 'normal'} = {}) {
@@ -77,7 +77,7 @@ export async function exportLabInstructions(lab, experimentsList = [], challenge
   const label = labNumber(lab);
   const {paragraph, heading, finish} = await createLabDocument(label);
   paragraph(label + ' · ' + lab.title, {size: 20, weight: 'bold'});
-  paragraph(lab.level + ' · ' + lab.minutes + ' min  |  Metodologia: Aprender Desconstruindo');
+  paragraph(lab.level + ' · ' + lab.minutes + ' min  |  Laboratórios de front-end');
   heading('Objetivo');
   paragraph(lab.objective);
   heading('1. Aprender e 2. Experimentar em sala');
