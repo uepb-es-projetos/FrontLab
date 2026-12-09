@@ -176,7 +176,7 @@ function card(lab) {
 function shell(content) {
   const links = [['catalog', 'Laboratórios'], ['deliveries', 'Entregas'], ['settings', 'Configurações']];
   app.innerHTML = `<header class="topbar">
-    <a class="brand" href="#" data-action="catalog"><span>Turmas de LAB</span></a>
+    <a class="brand" href="#" data-action="catalog"><span>FrontLab</span></a>
     <div class="header-right">
       <span class="institution">Universidade Estadual da Paraíba · Aprender Desconstruindo</span>
       ${button(state.theme === 'dark' ? 'Tema claro' : 'Tema escuro', 'theme', 'theme')}

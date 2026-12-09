@@ -34,7 +34,7 @@ async function createLabDocument(pageLabel) {
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.text('UEPB  /  Turmas de LAB  /  Aprender Desconstruindo', margin, 12);
+    doc.text('UEPB  /  FrontLab  /  Aprender Desconstruindo', margin, 12);
     doc.setTextColor(46, 30, 34);
   }
   function paragraph(text, {size = 10, font = 'helvetica', weight = 'normal'} = {}) {
