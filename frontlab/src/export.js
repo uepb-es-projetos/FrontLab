@@ -141,29 +141,27 @@ export async function exportLabConsolidatedPdf(lab, profile, work, challengesLis
     paragraph(`${i + 1}. ${exp.concept} — ${exploredSet.has(exp.id) ? 'Explorado' : 'Não explorado'}`);
   });
 
-  heading('Desafios individuais em casa');
-  const completed = challengesList.filter(ch => {
-    const cw = work?.challenges?.[ch.id];
-    return cw && (cw.submitted || isChallengeApproved(cw, ch) || cw.answer?.trim());
-  });
-  if (!completed.length) {
-    paragraph('Nenhum desafio foi respondido ou validado neste laboratório até o momento.');
+  heading('Desafios do laboratório (itens para entrega)');
+  if (!challengesList.length) {
+    paragraph('Nenhum desafio cadastrado neste laboratório.');
   } else {
-    completed.forEach((ch, idx) => {
-      const cw = work.challenges[ch.id];
-      const approved = cw.results?.filter(r => r.status === 'Aprovado').length || 0;
+    challengesList.forEach((ch, idx) => {
+      const cw = work?.challenges?.[ch.id];
+      const approved = cw?.results?.filter(r => r.status === 'Aprovado').length || 0;
       heading(`${idx + 1}. ${ch.title}`);
       paragraph(`Objetivo: ${ch.objective}`);
-      paragraph(`Validação: ${approved}/${ch.checks.length} critérios aprovados | Tentativas: ${cw.attempts}`);
-      ch.checks.forEach((c, i) => paragraph(`- ${c.title}: ${cw.results?.[i]?.status ?? 'Pendente'}`));
-      paragraph(`Pergunta: ${ch.question}\nResposta do estudante: ${cw.answer?.trim() || '(não respondida)'}`);
-      for (const [label, source] of Object.entries({HTML: cw.code.html, CSS: cw.code.css, JavaScript: cw.code.js})) {
-        paragraph(label + ':', {size: 9, weight: 'bold'});
-        paragraph(source || '(vazio)', {size: 8, font: 'courier'});
+      paragraph(`Validação: ${approved}/${ch.checks.length} critérios aprovados | Tentativas: ${cw?.attempts || 0}`);
+      ch.checks.forEach((c, i) => paragraph(`- ${c.title}: ${cw?.results?.[i]?.status ?? 'Pendente'}`));
+      paragraph(`Pergunta: ${ch.question}\nResposta do estudante: ${cw?.answer?.trim() || '(não respondida)'}`);
+      if (cw?.code) {
+        for (const [label, source] of Object.entries({HTML: cw.code.html, CSS: cw.code.css, JavaScript: cw.code.js})) {
+          paragraph(label + ':', {size: 9, weight: 'bold'});
+          paragraph(source || '(vazio)', {size: 8, font: 'courier'});
+        }
       }
     });
   }
-  save(finish(), filename(lab, profile, 'Consolidado') + '.pdf');
+  save(finish(), filename(lab, profile, 'Entrega_Classroom') + '.pdf');
 }
 
 export async function exportProject(format, lab, profile, work) {

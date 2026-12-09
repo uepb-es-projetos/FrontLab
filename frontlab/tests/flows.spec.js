@@ -92,9 +92,9 @@ test('fluxo completo Aprender Desconstruindo: aprender, experimentar, desafio, v
   await expect(page.locator('.progress-split')).toContainText('Práticas em sala');
   await expect(page.locator('.progress-split')).toContainText('Desafios em casa');
   const consolidatedPromise = page.waitForEvent('download');
-  await page.getByRole('button', {name: 'Gerar relatório consolidado do laboratório (PDF)'}).click();
+  await page.getByRole('button', {name: 'Baixar PDF do Laboratório (enviar no Classroom)'}).click();
   const consolidated = await consolidatedPromise;
-  expect(consolidated.suggestedFilename()).toContain('Consolidado');
+  expect(consolidated.suggestedFilename()).toContain('Entrega_Classroom');
 
   expect(errors).toEqual([]);
 });

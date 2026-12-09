@@ -472,6 +472,11 @@ function renderDeliveriesArea(lab, work) {
 
   return `<section class="panel" style="margin-top:0;">
     <h2>4. Entregas do LAB ${number(lab)}</h2>
+    <p>Quando terminar os desafios deste laboratório, clique em <strong>Baixar PDF do Laboratório</strong> abaixo e envie o arquivo na tarefa correspondente do <strong>Google Classroom</strong>. O PDF já reúne todas as suas respostas e códigos deste laboratório.</p>
+    <div class="actions" style="margin-bottom:16px;">
+      ${button('Baixar PDF do Laboratório (enviar no Classroom)', 'download-consolidated-pdf', 'primary')}
+      ${button('Baixar roteiro do laboratório (PDF)', 'lab-pdf', 'secondary')}
+    </div>
     <div class="progress-split">
       <div class="split-card">
         <strong>Práticas em sala (Microexperimentos)</strong>
@@ -484,7 +489,7 @@ function renderDeliveriesArea(lab, work) {
         ${meter(chPct, 'Desafios em casa')}
       </div>
     </div>
-    <h3 style="margin-top:18px;">Desafios deste laboratório</h3>
+    <h3 style="margin-top:18px;">Itens incluídos no PDF deste laboratório</h3>
     <div class="deliveries-list">
       ${chs.map((ch, idx) => {
         const cw = work.challenges?.[ch.id];
@@ -499,14 +504,10 @@ function renderDeliveriesArea(lab, work) {
           <div class="actions">
             <span class="tag">${badge}</span>
             ${button('Abrir desafio', 'select-challenge-go', 'secondary', `data-index="${idx}"`)}
-            ${hasAnswer ? button('Baixar PDF individual', 'download-ch-pdf', 'primary', `data-index="${idx}"`) : ''}
+            ${hasAnswer ? button('Baixar PDF individual', 'download-ch-pdf', 'secondary', `data-index="${idx}"`) : ''}
           </div>
         </div>`;
       }).join('')}
-    </div>
-    <div class="actions" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);">
-      ${button('Gerar relatório consolidado do laboratório (PDF)', 'download-consolidated-pdf', 'primary')}
-      ${button('Baixar roteiro do laboratório (PDF)', 'lab-pdf', 'secondary')}
     </div>
   </section>`;
 }
