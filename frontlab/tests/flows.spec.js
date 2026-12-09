@@ -87,10 +87,9 @@ test('fluxo completo Aprender Desconstruindo: aprender, experimentar, desafio, v
   expect(report.subarray(0, 5).toString()).toBe('%PDF-');
   expect(report.toString('latin1')).toContain('FrontLab');
 
-  // 4. Entregas (progresso separado e relatório consolidado)
+  // 4. Entregas (relatório consolidado)
   await page.getByRole('button', {name: 'Entregas', exact: true}).last().click();
-  await expect(page.locator('.progress-split')).toContainText('Práticas em sala');
-  await expect(page.locator('.progress-split')).toContainText('Desafios em casa');
+  await expect(page.getByText('Itens incluídos no PDF deste laboratório')).toBeVisible();
   const consolidatedPromise = page.waitForEvent('download');
   await page.getByRole('button', {name: 'Baixar PDF do Laboratório (enviar no Classroom)'}).click();
   const consolidated = await consolidatedPromise;

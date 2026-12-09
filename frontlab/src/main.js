@@ -157,15 +157,11 @@ function meter(value, labelText = 'Progresso') {
 
 function card(lab) {
   const work = state.work[lab.id];
-  const exps = getExperiments(lab);
-  const chs = getChallenges(lab);
-  const expPct = experimentProgress(work, exps);
-  const chPct = challengesProgress(work, chs);
   return `<article class="lab-card">
     <div class="card-top"><span class="lab-number">LAB ${number(lab)}</span><span class="tag">${status(work)}</span></div>
     <h2>${lab.title}</h2>
     <p>${lab.objective}</p>
-    <div class="card-meta"><span>${lab.level} · ${lab.minutes} min</span><span>Sala ${expPct}% · Casa ${chPct}%</span></div>
+    <div class="card-meta"><span>${lab.level} · ${lab.minutes} min</span></div>
     ${button(work ? 'Abrir laboratório →' : 'Iniciar laboratório →', 'lab', 'card-link', `data-id="${lab.id}"`)}
   </article>`;
 }
@@ -458,10 +454,7 @@ function challengeResultList(ch, chWork) {
  * Area 4: Entregas (Individual + Consolidado do Laboratório)
  * ============================================================================ */
 function renderDeliveriesArea(lab, work) {
-  const exps = getExperiments(lab);
   const chs = getChallenges(lab);
-  const expPct = experimentProgress(work, exps);
-  const chPct = challengesProgress(work, chs);
 
   return `<section class="panel" style="margin-top:0;">
     <h2>4. Entregas do LAB ${number(lab)}</h2>
@@ -469,18 +462,6 @@ function renderDeliveriesArea(lab, work) {
     <div class="actions" style="margin-bottom:16px;">
       ${button('Baixar PDF do Laboratório (enviar no Classroom)', 'download-consolidated-pdf', 'primary')}
       ${button('Baixar roteiro do laboratório (PDF)', 'lab-pdf', 'secondary')}
-    </div>
-    <div class="progress-split">
-      <div class="split-card">
-        <strong>Práticas em sala (Microexperimentos)</strong>
-        <p>${(work.explored || []).filter(id => exps.some(e => e.id === id)).length} de ${exps.length} experimentos explorados (${expPct}%).</p>
-        ${meter(expPct, 'Práticas em sala')}
-      </div>
-      <div class="split-card">
-        <strong>Desafios em casa (Validação e entrega)</strong>
-        <p>${chs.filter(c => isChallengeApproved(work.challenges?.[c.id], c)).length} de ${chs.length} desafios validados (${chPct}%).</p>
-        ${meter(chPct, 'Desafios em casa')}
-      </div>
     </div>
     <h3 style="margin-top:18px;">Itens incluídos no PDF deste laboratório</h3>
     <div class="deliveries-list">
