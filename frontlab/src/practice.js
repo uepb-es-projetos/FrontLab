@@ -1,4 +1,4 @@
-
+import {hasFocusOutline} from "./focus-check.js";
 const exercise = (file, task, expected, question, explanation, starter, run, widths) => ({
   file, task, expected, question, explanation, starter, widths,
   check: {title: expected, help: 'Compare o resultado com a meta e teste de novo.', run}
@@ -53,7 +53,7 @@ export const practice = [
     'Por que testar só com o mouse deixa esse problema passar?',
     'O ponteiro indica onde o mouse está. Quem usa teclado depende do indicador de foco para localizar o controle ativo.',
     {html:'<p><a href="#horarios">Ver horários</a></p><p id="horarios">Das 8h às 18h.</p>',css:'a:focus { outline: none; }'},
-    () => {const link=document.querySelector('a');link.focus();const css=getComputedStyle(link);return document.activeElement===link&&css.outlineStyle==='solid'&&parseFloat(css.outlineWidth)>=2;}),
+    hasFocusOutline),
   exercise('js',
     'Clique em Consultar. A resposta local é {"vagas":4}, mas o retorno não aparece. Converta a Response em JSON e mostre somente o número de vagas no output.',
     'Ao clicar, o número 4 aparece no output.',

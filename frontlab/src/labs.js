@@ -1,3 +1,5 @@
+import {hasFocusOutline} from "./focus-check.js";
+
 const check = (title, help, run) => ({title, help, run});
 const lab = (title, company, problem, concepts, lesson, example, exercise, hints, html, css, js, checks) =>
   ({title, company, problem, concepts, lesson, example, exercise, hints, starter:{html,css,js}, checks});
@@ -75,7 +77,7 @@ export const labs = [
     '<main><h1>Catálogo</h1><input placeholder="Título"><button>Buscar</button><img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2780%27 height=%27100%27%3E%3Crect width=%2780%27 height=%27100%27 fill=%27teal%27/%3E%3C/svg%3E"></main>', 'input:focus { outline: none; }', '',
     [check('Busca com rótulo associado', 'Inclua um label visível associado ao campo.', () => [...document.querySelector('input').labels].some(l=>l.textContent.trim())),
      check('Capa com alternativa textual', 'Descreva a capa pelo atributo alt.', () => !!document.querySelector('img')?.alt.trim()),
-     check('Campo focalizável com contorno', 'Garanta foco e contorno visível.', () => { const input=document.querySelector('input');input.focus();const css=getComputedStyle(input);return document.activeElement===input && css.outlineStyle!=='none' && parseFloat(css.outlineWidth)>0; })]),
+     check('Campo focalizável com contorno', 'Garanta acesso pelo teclado e contorno sólido de pelo menos 2 px.', hasFocusOutline)]),
   lab('Consumo de APIs', 'Mercado do Sertão',
     'O catálogo deve buscar produtos locais, indicar carregamento e mostrar uma mensagem em caso de falha.',
     'API, HTTP, fetch, JSON, carregamento, erros',

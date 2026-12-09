@@ -206,3 +206,13 @@ test('prática de HTML dá feedback, salva o rascunho e mantém o desafio indepe
   await page.getByRole('button',{name:'Validar',exact:true}).click();
   await expect(page.getByText('Reprovado',{exact:true}).first()).toBeVisible();
 });
+
+test('a verificação aceita um contorno de foco correto no iframe isolado',async({page})=>{
+  await page.goto(base);
+  await identify(page);
+  await openLab(page,6);
+  await page.getByRole('button',{name:'Praticar',exact:true}).click();
+  await edit(page,'CSS','a:focus { outline: 3px solid #821a30; }');
+  await page.getByRole('button',{name:'Conferir prática'}).click();
+  await expect(page.locator('#practice-feedback')).toContainText('Funcionou.');
+});
