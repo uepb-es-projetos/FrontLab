@@ -1,4 +1,4 @@
-:root{font-family:Inter,"Segoe UI",sans-serif;color-scheme:light;--bg:#faf6f6;--surface:#fff;--ink:#2e1e22;--muted:#654f55;--line:#ead9dd;--primary:#821a30;--wash:#f9e9ec;--header:#651327;--gold:#f5d5de;--danger:#a12e35;--shadow:none}
+:root{font-family:Inter,"Segoe UI",sans-serif;color-scheme:light;--bg:#f7f4f5;--surface:#fff;--ink:#1f1417;--muted:#524146;--line:#dccad0;--primary:#7a182e;--wash:#f9e9ec;--header:#651327;--gold:#f5d5de;--danger:#a12e35;--shadow:0 1px 3px rgba(31,20,23,.06)}
 :root[data-theme=dark]{color-scheme:dark;--bg:#23181c;--surface:#302127;--ink:#fff2f5;--muted:#e2c4cc;--line:#63434e;--primary:#ff9db3;--wash:#482731;--header:#531024;--danger:#ffacac;--shadow:none}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
@@ -127,12 +127,15 @@ dialog .text-button{margin-top:12px}
 
 /* Aprender Desconstruindo: Ensino, Microexperimentos, Diff, Box Model e Entregas */
 .teach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
-.teach-card{border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:10px;padding:15px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.teach-card{border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:10px;padding:16px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
 .teach-card h3{margin:0;color:var(--primary)}
-.teach-dl{margin:0;display:grid;gap:6px;font-size:.88rem}
-.teach-dl dt{font-weight:700;color:var(--ink)}
-.teach-dl dd{margin:0 0 4px;color:var(--muted)}
-.teach-code{margin:4px 0;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:7px;font-family:Consolas,monospace;font-size:.8rem;overflow-x:auto;color:var(--ink)}
+.teach-summary,.teach-removed{margin:0;font-size:.9rem;color:var(--ink)}
+.teach-more{font-size:.86rem;color:var(--muted)}
+.teach-more summary{cursor:pointer;font-weight:600;color:var(--primary)}
+.teach-more p{margin:6px 0 0;color:var(--ink)}
+.teach-code{margin:4px 0;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:7px;font-family:Consolas,monospace;font-size:.8rem;overflow-x:auto;color:var(--ink)}
+.exp-concept-title{margin:0;color:var(--ink);font-size:.92rem}
+.exp-test-tip{color:var(--muted)!important;font-size:.84rem}
 
 .exp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .exp-tabs .stage{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.82rem;background:var(--surface)}

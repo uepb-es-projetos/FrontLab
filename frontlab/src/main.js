@@ -165,10 +165,7 @@ function card(lab) {
     <div class="card-top"><span class="lab-number">LAB ${number(lab)}</span><span class="tag">${status(work)}</span></div>
     <h2>${lab.title}</h2>
     <p>${lab.objective}</p>
-    <small><strong>Conteúdos</strong> · ${lab.concepts}</small>
-    <div class="card-meta"><span>${lab.level}</span><span>${lab.minutes} min</span></div>
-    <div class="meter-label"><span>Práticas em sala</span><strong>${expPct}%</strong></div>${meter(expPct, 'Práticas em sala')}
-    <div class="meter-label" style="margin-top:6px;"><span>Desafios em casa</span><strong>${chPct}%</strong></div>${meter(chPct, 'Desafios em casa')}
+    <div class="card-meta"><span>${lab.level} · ${lab.minutes} min</span><span>Sala ${expPct}% · Casa ${chPct}%</span></div>
     ${button(work ? 'Abrir laboratório →' : 'Iniciar laboratório →', 'lab', 'card-link', `data-id="${lab.id}"`)}
   </article>`;
 }
@@ -199,7 +196,7 @@ function shell(content) {
 
 function catalog() {
   return `<h1>Laboratórios de front-end</h1>
-    <p>Aqui você aprende <strong>vendo funcionando e desmontando aos poucos</strong>. Primeiro observe a página pronta, depois clique nos botões para tirar ou mudar uma parte e veja o que acontece.</p>
+    <p>Escolha o laboratório da aula. Veja o resumo, teste nos botões e resolva os desafios para baixar o PDF.</p>
     <div class="cards">${labs.map(card).join('')}</div>`;
 }
 
@@ -237,20 +234,21 @@ function deliveriesPage() {
 function renderLearnArea(lab) {
   const concepts = teachByLab[lab.id] || [];
   return `<section class="panel" style="margin-top:0;">
-    <h2>1. Aprender — Fundamentos do laboratório</h2>
+    <h2>1. Aprender</h2>
     <p>${esc(lab.lesson)}</p>
     <div class="teach-grid">
       ${concepts.map(c => `
         <article class="teach-card">
           <h3>${esc(c.name)}</h3>
-          <dl class="teach-dl">
-            <dt>O que é</dt><dd>${esc(c.what)}</dd>
-            <dt>Para que serve</dt><dd>${esc(c.why)}</dd>
-            <dt>Como aparece no código</dt><dd><pre class="teach-code"><code>${esc(c.code)}</code></pre></dd>
-            <dt>Comportamento produzido</dt><dd>${esc(c.behavior)}</dd>
-            <dt>Quando é removido</dt><dd>${esc(c.removed)}</dd>
-            <dt>Como restaurar</dt><dd>${esc(c.restore)}</dd>
-          </dl>
+          <p class="teach-summary">${esc(c.why)}</p>
+          <pre class="teach-code"><code>${esc(c.code)}</code></pre>
+          <p class="teach-removed"><strong>Sem ele:</strong> ${esc(c.removed)}</p>
+          <details class="teach-more">
+            <summary>Ver explicação completa</summary>
+            <p><strong>O que é:</strong> ${esc(c.what)}</p>
+            <p><strong>Na prática:</strong> ${esc(c.behavior)}</p>
+            <p><strong>Como corrigir:</strong> ${esc(c.restore)}</p>
+          </details>
           <div class="actions">
             ${button('Experimentar este conceito →', 'jump-exp', 'primary', `data-exp="${esc(c.experimentId)}"`)}
           </div>
@@ -338,28 +336,23 @@ function renderExperimentArea(lab, work) {
           ${button('Restaurar estado original', 'exp-reset', 'secondary')}
         </div>
         <div class="exp-body">
-          <div class="exp-meta-block">
-            <p><strong>Conceito:</strong> ${esc(exp.concept)}</p>
-            <p><strong>Entenda:</strong> ${esc(exp.understand)}</p>
-          </div>
+          <p class="exp-concept-title"><strong>${esc(exp.concept)}</strong> — ${esc(exp.understand)}</p>
           <div class="exp-controls-box">
-            <h3>1. Clique para testar (muda o código e a tela sozinho)</h3>
             ${exp.controls.map(renderControl).join('')}
           </div>
           ${exp.showBoxModel ? renderBoxModelDiagram(expParams) : ''}
           <div class="exp-feedback-box">
-            <p><strong>O que aconteceu agora:</strong> ${esc(currentBuild.happened)}</p>
-            <p><strong>Teste na tela ao lado:</strong> ${esc(currentBuild.testYourself)}</p>
+            <p>${esc(currentBuild.happened)}</p>
+            <p class="exp-test-tip"><strong>Teste ao lado:</strong> ${esc(currentBuild.testYourself)}</p>
           </div>
           <div class="exp-code-box">
-            <h3>2. Veja o que mudou no código (${labels[fileKey]})</h3>
             ${renderCodeDiff(originalBuild[fileKey], currentBuild[fileKey], labels[fileKey])}
           </div>
         </div>
       </section>
       <section class="lab-panel result" aria-label="Prévia ao vivo">
         <div class="panel-top">
-          <strong>3. Veja o resultado na tela (atualiza sozinho)</strong>
+          <strong>Prévia ao vivo</strong>
           <label><span class="sr-only">Largura da visualização</span>
             <select id="viewport">
               <option value="1024" ${viewport === 1024 ? 'selected' : ''}>Desktop · 1024 px</option>
